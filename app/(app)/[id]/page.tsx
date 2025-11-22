@@ -8,11 +8,7 @@ import { CommentForm } from "@/components/comment-form";
 import { CommentList, type CommentItem } from "@/components/comment-list";
 import { CommentSummaryCard } from "@/components/comment-summary-card";
 import { StancePoll } from "@/components/stance-poll";
-import {
-  getCategoryLabel,
-  getStateLabel,
-  getStatusLabel,
-} from "@/lib/filters";
+import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
 import { createClient } from "@/lib/supabase/server";
 
 type LawDetailPageProps = {
@@ -64,7 +60,7 @@ type StanceRow = {
 const COMMENTS_PER_PAGE = 10;
 
 const toSearchParams = (
-  params: Record<string, string | string[] | undefined> = {},
+  params: Record<string, string | string[] | undefined> = {}
 ) => {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -101,7 +97,7 @@ export default async function LawDetailPage({
         ai_summary,
         ai_summary_updated_at,
         created_at
-      `,
+      `
     )
     .eq("id", params.id)
     .single<LawDetail>();
@@ -113,6 +109,17 @@ export default async function LawDetailPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  let profile: { is_admin: boolean } | null = null;
+  if (user?.id) {
+    const { data: profileRow } = await supabase
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", user.id)
+      .maybeSingle();
+    profile = profileRow;
+  }
+  const isAdmin = profile?.is_admin ?? false;
 
   const parsedSearchParams = toSearchParams(searchParams);
   const pageParam = Number(parsedSearchParams.get("commentsPage"));
@@ -137,7 +144,7 @@ export default async function LawDetailPage({
           state
         )
       `,
-      { count: "exact" },
+      { count: "exact" }
     )
     .eq("law_id", data.id)
     .order("created_at", { ascending: false })
@@ -151,6 +158,8 @@ export default async function LawDetailPage({
     .from("comment_summaries")
     .select("summary_text, updated_at, total_comments, sentiment")
     .eq("law_id", data.id)
+    .order("updated_at", { ascending: false })
+    .limit(1)
     .maybeSingle<CommentSummaryRow>();
 
   const { data: stanceRows } = await supabase
@@ -163,10 +172,7 @@ export default async function LawDetailPage({
       acc[row.stance] = (acc[row.stance] ?? 0) + 1;
       return acc;
     },
-    { for: 0, against: 0, neutral: 0 } as Record<
-      StanceRow["stance"],
-      number
-    >,
+    { for: 0, against: 0, neutral: 0 } as Record<StanceRow["stance"], number>
   ) ?? { for: 0, against: 0, neutral: 0 };
 
   const currentUserStance =
@@ -187,10 +193,7 @@ export default async function LawDetailPage({
     })) ?? [];
 
   const totalComments = commentsCount ?? 0;
-  const totalPages = Math.max(
-    1,
-    Math.ceil(totalComments / COMMENTS_PER_PAGE),
-  );
+  const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));
   const hasPrevious = currentPage > 1;
   const hasNext = currentPage < totalPages;
 
@@ -202,7 +205,7 @@ export default async function LawDetailPage({
       params.set("commentsPage", page.toString());
     }
     const query = params.toString();
-    return query ? `/laws/${data.id}?${query}` : `/laws/${data.id}`;
+    return query ? `/${data.id}?${query}` : `/${data.id}`;
   };
 
   const metadata = [
@@ -225,7 +228,7 @@ export default async function LawDetailPage({
   return (
     <div className="space-y-8">
       <Link
-        href="/laws"
+        href="/"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -241,7 +244,9 @@ export default async function LawDetailPage({
             </Badge>
           )}
           {data.number && (
-            <span className="text-muted-foreground">Projeto nº {data.number}</span>
+            <span className="text-muted-foreground">
+              Projeto nº {data.number}
+            </span>
           )}
         </div>
         <div>
@@ -270,6 +275,7 @@ export default async function LawDetailPage({
             lawId={data.id}
             summary={data.ai_summary}
             updatedAt={data.ai_summary_updated_at}
+            isAdmin={isAdmin}
           />
 
           <section className="rounded-xl border bg-card p-6 shadow-sm">
@@ -303,7 +309,8 @@ export default async function LawDetailPage({
             )}
             {data.file_path && (
               <p className="mt-4 text-xs text-muted-foreground">
-                Arquivo salvo em: <span className="font-mono">{data.file_path}</span>
+                Arquivo salvo em:{" "}
+                <span className="font-mono">{data.file_path}</span>
               </p>
             )}
           </section>
@@ -325,7 +332,11 @@ export default async function LawDetailPage({
               <div className="flex items-center justify-between text-sm">
                 <Link
                   href={hasPrevious ? buildPageLink(currentPage - 1) : "#"}
-                  className={`text-primary ${hasPrevious ? "hover:underline" : "pointer-events-none opacity-50"}`}
+                  className={`text-primary ${
+                    hasPrevious
+                      ? "hover:underline"
+                      : "pointer-events-none opacity-50"
+                  }`}
                 >
                   Página anterior
                 </Link>
@@ -334,7 +345,11 @@ export default async function LawDetailPage({
                 </span>
                 <Link
                   href={hasNext ? buildPageLink(currentPage + 1) : "#"}
-                  className={`text-primary ${hasNext ? "hover:underline" : "pointer-events-none opacity-50"}`}
+                  className={`text-primary ${
+                    hasNext
+                      ? "hover:underline"
+                      : "pointer-events-none opacity-50"
+                  }`}
                 >
                   Próxima página
                 </Link>
@@ -354,10 +369,10 @@ export default async function LawDetailPage({
             lawId={data.id}
             summary={commentSummary ?? null}
             totalComments={totalComments}
+            isAdmin={isAdmin}
           />
         </aside>
       </div>
     </div>
   );
 }
-

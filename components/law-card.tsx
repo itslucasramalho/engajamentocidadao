@@ -2,11 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
-import {
-  ArrowRight,
-  MessageSquare,
-  ThumbsUp,
-} from "lucide-react";
+import { ArrowRight, MessageSquare, ThumbsUp } from "lucide-react";
 
 const STATUS_VARIANTS: Record<
   string,
@@ -43,9 +39,7 @@ export function LawCard({ law }: { law: LawCardData }) {
   return (
     <Card className="flex flex-col gap-4 border border-border/60 p-5 shadow-sm transition hover:border-primary/50">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant={statusMeta.variant}>
-          {getStatusLabel(law.status)}
-        </Badge>
+        <Badge variant={statusMeta.variant}>{getStatusLabel(law.status)}</Badge>
         {law.category && (
           <Badge variant="outline">{getCategoryLabel(law.category)}</Badge>
         )}
@@ -76,7 +70,7 @@ export function LawCard({ law }: { law: LawCardData }) {
           {law.stancesCount} respostas na enquete
         </span>
         <Link
-          href={`/laws/${law.id}`}
+          href={`/${law.id}`}
           className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           Ver detalhes
@@ -86,4 +80,3 @@ export function LawCard({ law }: { law: LawCardData }) {
     </Card>
   );
 }
-

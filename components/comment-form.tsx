@@ -15,7 +15,9 @@ export function CommentForm({ lawId }: CommentFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const triggerSummaryIfNeeded = async (client: ReturnType<typeof createClient>) => {
+  const triggerSummaryIfNeeded = async (
+    client: ReturnType<typeof createClient>
+  ) => {
     const { count } = await client
       .from("comments")
       .select("*", { count: "exact", head: true })
@@ -46,9 +48,15 @@ export function CommentForm({ lawId }: CommentFormProps) {
     setIsSubmitting(true);
     setError(null);
 
-    const supabase = createClient();
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const userId = user?.id ?? null;
+
     const { error } = await supabase.from("comments").insert({
       law_id: lawId,
+      user_id: userId,
       content: trimmed,
     });
 
@@ -83,4 +91,3 @@ export function CommentForm({ lawId }: CommentFormProps) {
     </form>
   );
 }
-

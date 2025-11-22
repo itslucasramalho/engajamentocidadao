@@ -20,12 +20,14 @@ type Props = {
     sentiment: SentimentStats | null;
   } | null;
   totalComments: number;
+  isAdmin: boolean;
 };
 
 export function CommentSummaryCard({
   lawId,
   summary,
   totalComments,
+  isAdmin,
 }: Props) {
   const router = useRouter();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -75,17 +77,19 @@ export function CommentSummaryCard({
               : "Aguardando processamento da IA"}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="gap-1"
-          onClick={handleRefresh}
-          disabled={isRefreshing || totalComments === 0}
-        >
-          <Sparkles className="h-4 w-4" />
-          {isRefreshing ? "Atualizando..." : "Atualizar"}
-        </Button>
+        {isAdmin && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1"
+            onClick={handleRefresh}
+            disabled={isRefreshing || totalComments === 0}
+          >
+            <Sparkles className="h-4 w-4" />
+            {isRefreshing ? "Atualizando..." : "Atualizar"}
+          </Button>
+        )}
       </div>
 
       <p className="text-sm text-muted-foreground">
@@ -117,8 +121,8 @@ export function CommentSummaryCard({
 
       {error && <p className="text-xs text-destructive">{error}</p>}
       <p className="text-xs text-muted-foreground">
-        O resumo é atualizado automaticamente a cada 10 novos comentários ou
-        manualmente via botão acima.
+        O resumo é atualizado automaticamente a cada 10 novos comentários
+        {isAdmin ? " ou manualmente via botão acima." : "."}
       </p>
     </section>
   );

@@ -152,13 +152,16 @@ create policy "Users can delete own comments; admins delete all"
 -- Comment summaries -----------------------------------------------------------
 create table if not exists public.comment_summaries (
   id uuid primary key default gen_random_uuid(),
-  law_id uuid not null references public.laws(id) on delete cascade unique,
+  law_id uuid not null references public.laws(id) on delete cascade,
   total_comments integer not null default 0,
   last_comment_id uuid references public.comments(id),
   summary_text text,
   sentiment jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default timezone('utc', now())
 );
+
+create index if not exists comment_summaries_law_id_updated_idx
+  on public.comment_summaries (law_id, updated_at desc);
 
 alter table public.comment_summaries enable row level security;
 

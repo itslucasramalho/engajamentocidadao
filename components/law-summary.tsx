@@ -9,9 +9,15 @@ type LawSummaryProps = {
   lawId: string;
   summary: string | null;
   updatedAt: string | null;
+  isAdmin: boolean;
 };
 
-export function LawSummary({ lawId, summary, updatedAt }: LawSummaryProps) {
+export function LawSummary({
+  lawId,
+  summary,
+  updatedAt,
+  isAdmin,
+}: LawSummaryProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,17 +56,23 @@ export function LawSummary({ lawId, summary, updatedAt }: LawSummaryProps) {
               : "Gere um resumo com linguagem acessível a qualquer cidadão."}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="inline-flex items-center gap-2"
-          onClick={generateSummary}
-          disabled={isLoading}
-        >
-          <Sparkles className="h-4 w-4" />
-          {isLoading ? "Gerando..." : summary ? "Atualizar resumo" : "Gerar resumo"}
-        </Button>
+        {isAdmin && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="inline-flex items-center gap-2"
+            onClick={generateSummary}
+            disabled={isLoading}
+          >
+            <Sparkles className="h-4 w-4" />
+            {isLoading
+              ? "Gerando..."
+              : summary
+                ? "Atualizar resumo"
+                : "Gerar resumo"}
+          </Button>
+        )}
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
         {summary ??
