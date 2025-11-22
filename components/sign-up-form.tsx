@@ -2,6 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { BRAZIL_STATE_OPTIONS } from "@/lib/filters";
+import { formatCpf, isValidCpf, normalizeCpf } from "@/lib/validators";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +23,8 @@ export function SignUpForm({
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
   const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [stateUf, setStateUf] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -39,12 +43,29 @@ export function SignUpForm({
       return;
     }
 
+    const normalizedCpf = normalizeCpf(cpf);
+    if (!isValidCpf(normalizedCpf)) {
+      setError("Informe um CPF válido");
+      setIsLoading(false);
+      return;
+    }
+
+    if (!stateUf) {
+      setError("Selecione o estado (UF)");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/protected`,
+          data: {
+            cpf: normalizedCpf,
+            state: stateUf,
+          },
         },
       });
       if (error) throw error;
@@ -76,6 +97,37 @@ export function SignUpForm({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="cpf">CPF</Label>
+                <Input
+                  id="cpf"
+                  inputMode="numeric"
+                  placeholder="000.000.000-00"
+                  required
+                  value={cpf}
+                  maxLength={14}
+                  onChange={(e) => setCpf(formatCpf(e.target.value))}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="state">Estado (UF)</Label>
+                <select
+                  id="state"
+                  required
+                  className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  value={stateUf}
+                  onChange={(e) => setStateUf(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Selecione seu estado
+                  </option>
+                  {BRAZIL_STATE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label} ({option.value})
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
