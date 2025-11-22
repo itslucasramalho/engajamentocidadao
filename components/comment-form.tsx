@@ -48,15 +48,21 @@ export function CommentForm({ lawId }: CommentFormProps) {
     setIsSubmitting(true);
     setError(null);
 
-    const supabase = await createClient();
+    const supabase = createClient();
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser();
-    const userId = user?.id ?? null;
+
+    if (userError || !user) {
+      setError("Você precisa estar autenticado para comentar.");
+      setIsSubmitting(false);
+      return;
+    }
 
     const { error } = await supabase.from("comments").insert({
       law_id: lawId,
-      user_id: userId,
+      user_id: user.id,
       content: trimmed,
     });
 

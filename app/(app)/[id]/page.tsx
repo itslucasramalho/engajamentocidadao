@@ -12,10 +12,10 @@ import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
 import { createClient } from "@/lib/supabase/server";
 
 type LawDetailPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
-  searchParams?: Record<string, string | string[] | undefined>;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 type LawDetail = {
@@ -78,6 +78,8 @@ export default async function LawDetailPage({
   params,
   searchParams,
 }: LawDetailPageProps) {
+  const routeParams = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -99,7 +101,7 @@ export default async function LawDetailPage({
         created_at
       `
     )
-    .eq("id", params.id)
+    .eq("id", routeParams.id)
     .single<LawDetail>();
 
   if (error || !data) {
@@ -121,7 +123,7 @@ export default async function LawDetailPage({
   }
   const isAdmin = profile?.is_admin ?? false;
 
-  const parsedSearchParams = toSearchParams(searchParams);
+  const parsedSearchParams = toSearchParams(resolvedSearchParams);
   const pageParam = Number(parsedSearchParams.get("commentsPage"));
   const currentPage = Number.isNaN(pageParam) || pageParam < 1 ? 1 : pageParam;
   const rangeStart = (currentPage - 1) * COMMENTS_PER_PAGE;
@@ -178,19 +180,19 @@ export default async function LawDetailPage({
   const currentUserStance =
     stanceRows?.find((row) => row.user_id === user?.id)?.stance ?? null;
 
-  const comments: CommentItem[] =
-    commentsData?.map((comment: CommentRow) => ({
-      id: comment.id,
-      content: comment.content,
-      created_at: comment.created_at,
-      user_id: comment.user_id,
-      author: comment.profiles
-        ? {
-            display_name: comment.profiles.display_name,
-            state: comment.profiles.state,
-          }
-        : null,
-    })) ?? [];
+  const commentRows = (commentsData ?? []) as unknown as CommentRow[];
+  const comments: CommentItem[] = commentRows.map((comment) => ({
+    id: comment.id,
+    content: comment.content,
+    created_at: comment.created_at,
+    user_id: comment.user_id,
+    author: comment.profiles
+      ? {
+          display_name: comment.profiles.display_name,
+          state: comment.profiles.state,
+        }
+      : null,
+  }));
 
   const totalComments = commentsCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));

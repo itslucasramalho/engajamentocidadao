@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { extname } from "node:path";
-import pdfParse from "pdf-parse";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { summarizeLongText } from "@/lib/openai";
@@ -23,7 +22,7 @@ const COMBINE_PROMPT = `Una os resumos em até 5 parágrafos curtos. Traga:
 
 async function extractTextFromStorage(
   filePath: string,
-  adminClient: ReturnType<typeof createAdminClient>,
+  adminClient: ReturnType<typeof createAdminClient>
 ) {
   const { data, error } = await adminClient.storage
     .from("laws")
@@ -37,10 +36,10 @@ async function extractTextFromStorage(
   const extension = extname(filePath).toLowerCase();
 
   if (extension === ".pdf") {
-    const parsed = await pdfParse(fileBuffer).catch(() => null);
+    const parsed = await parsePdfBuffer(fileBuffer);
     if (!parsed?.text?.trim()) {
       throw new Error(
-        "O PDF foi encontrado, mas não conseguimos extrair o texto. Envie uma versão pesquisável.",
+        "O PDF foi encontrado, mas não conseguimos extrair o texto. Envie uma versão pesquisável."
       );
     }
     return parsed.text;
@@ -52,6 +51,13 @@ async function extractTextFromStorage(
   }
 
   return fileBuffer.toString("utf-8");
+}
+
+type PdfParseFn = (data: Buffer) => Promise<{ text?: string }>;
+
+async function parsePdfBuffer(buffer: Buffer) {
+  const pdfModule = (await import("pdf-parse")) as unknown as PdfParseFn;
+  return pdfModule(buffer).catch(() => null);
 }
 
 function buildCorpus({
@@ -94,7 +100,7 @@ export async function POST(request: Request) {
   if (!profile?.is_admin) {
     return NextResponse.json(
       { error: "Apenas admins podem atualizar o resumo" },
-      { status: 403 },
+      { status: 403 }
     );
   }
 
@@ -102,10 +108,7 @@ export async function POST(request: Request) {
   const lawId = body?.lawId;
 
   if (!lawId) {
-    return NextResponse.json(
-      { error: "lawId é obrigatório" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "lawId é obrigatório" }, { status: 400 });
   }
 
   try {
@@ -121,7 +124,10 @@ export async function POST(request: Request) {
     }
 
     if (!law) {
-      return NextResponse.json({ error: "Lei não encontrada" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Lei não encontrada" },
+        { status: 404 }
+      );
     }
 
     let fileText: string | null = null;
@@ -145,7 +151,7 @@ export async function POST(request: Request) {
           error:
             "Não há texto suficiente para gerar o resumo. Carregue o conteúdo da lei ou faça upload de um arquivo.",
         },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -180,4 +186,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-
