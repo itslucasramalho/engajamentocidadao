@@ -55,6 +55,15 @@ export default async function LawsPage({ searchParams }: PageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const userState = user?.user_metadata?.state as string | undefined;
+  const shouldApplyUserState =
+    !("state" in resolvedSearchParams) &&
+    userState &&
+    (filters.state === "all" || !filters.state);
+  const appliedFilters: LawFiltersType = shouldApplyUserState
+    ? { ...filters, state: userState }
+    : filters;
+
   let query = supabase
     .from("laws")
     .select(
@@ -74,17 +83,17 @@ export default async function LawsPage({ searchParams }: PageProps) {
     )
     .order("created_at", { ascending: false });
 
-  if (filters.state !== "all") {
-    query = query.eq("state", filters.state);
+  if (appliedFilters.state !== "all") {
+    query = query.eq("state", appliedFilters.state);
   }
-  if (filters.category !== "all") {
-    query = query.eq("category", filters.category);
+  if (appliedFilters.category !== "all") {
+    query = query.eq("category", appliedFilters.category);
   }
-  if (filters.status !== "all") {
-    query = query.eq("status", filters.status);
+  if (appliedFilters.status !== "all") {
+    query = query.eq("status", appliedFilters.status);
   }
-  if (filters.search) {
-    const likePattern = `%${filters.search.trim()}%`;
+  if (appliedFilters.search) {
+    const likePattern = `%${appliedFilters.search.trim()}%`;
     query = query.or(`title.ilike.${likePattern},number.ilike.${likePattern}`);
   }
 
@@ -130,7 +139,7 @@ export default async function LawsPage({ searchParams }: PageProps) {
         </p>
       </header>
 
-      <LawFilters initialFilters={filters} user={user} />
+      <LawFilters initialFilters={appliedFilters} />
 
       <section className="space-y-4">
         {laws.length === 0 ? (
