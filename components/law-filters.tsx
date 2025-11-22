@@ -55,7 +55,7 @@ export function LawFilters({ initialFilters }: Props) {
 
   const handleReset = () => {
     setSearchValue(DEFAULT_LAW_FILTERS.search);
-    router.replace(pathname, { scroll: false });
+    updateParams(DEFAULT_LAW_FILTERS);
   };
 
   const selectHandler =
