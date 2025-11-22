@@ -35,15 +35,15 @@ async function extractTextFromStorage(
   const fileBuffer = Buffer.from(await data.arrayBuffer());
   const extension = extname(filePath).toLowerCase();
 
-  if (extension === ".pdf") {
-    const parsed = await parsePdfBuffer(fileBuffer);
-    if (!parsed?.text?.trim()) {
-      throw new Error(
-        "O PDF foi encontrado, mas não conseguimos extrair o texto. Envie uma versão pesquisável."
-      );
-    }
-    return parsed.text;
-  }
+  // if (extension === ".pdf") {
+  //   const parsed = await pdfParse(fileBuffer).catch(() => null);
+  //   if (!parsed?.text?.trim()) {
+  //     throw new Error(
+  //       "O PDF foi encontrado, mas não conseguimos extrair o texto. Envie uma versão pesquisável."
+  //     );
+  //   }
+  //   return parsed.text;
+  // }
 
   if (extension === ".html" || extension === ".htm") {
     const raw = fileBuffer.toString("utf-8");
@@ -51,13 +51,6 @@ async function extractTextFromStorage(
   }
 
   return fileBuffer.toString("utf-8");
-}
-
-type PdfParseFn = (data: Buffer) => Promise<{ text?: string }>;
-
-async function parsePdfBuffer(buffer: Buffer) {
-  const pdfModule = (await import("pdf-parse")) as unknown as PdfParseFn;
-  return pdfModule(buffer).catch(() => null);
 }
 
 function buildCorpus({

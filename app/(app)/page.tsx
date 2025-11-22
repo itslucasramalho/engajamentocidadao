@@ -7,7 +7,9 @@ import {
 import { createClient } from "@/lib/supabase/server";
 
 type PageProps = {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  searchParams?: Promise<
+    Record<string, string | string[] | undefined> | undefined
+  >;
 };
 
 type LawRow = {
@@ -41,7 +43,7 @@ const toURLSearchParams = (
 };
 
 export default async function LawsPage({ searchParams }: PageProps) {
-  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const resolvedSearchParams = (await searchParams) ?? {};
 
   const filters: LawFiltersType = parseLawFilters(
     toURLSearchParams(resolvedSearchParams)

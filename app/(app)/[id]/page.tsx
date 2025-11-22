@@ -15,7 +15,9 @@ type LawDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  searchParams?: Promise<
+    Record<string, string | string[] | undefined> | undefined
+  >;
 };
 
 type LawDetail = {
@@ -34,16 +36,16 @@ type LawDetail = {
   created_at: string;
 };
 
-type CommentRow = {
-  id: string;
-  content: string;
-  created_at: string;
-  user_id: string;
-  profiles: {
-    display_name: string | null;
-    state: string | null;
-  } | null;
-};
+// type CommentRow = {
+//   id: string;
+//   content: string;
+//   created_at: string;
+//   user_id: string;
+//   profiles: {
+//     display_name: string | null;
+//     state: string | null;
+//   } | null;
+// };
 
 type CommentSummaryRow = {
   summary_text: string | null;
@@ -78,8 +80,6 @@ export default async function LawDetailPage({
   params,
   searchParams,
 }: LawDetailPageProps) {
-  const routeParams = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -101,7 +101,7 @@ export default async function LawDetailPage({
         created_at
       `
     )
-    .eq("id", routeParams.id)
+    .eq("id", (await params).id)
     .single<LawDetail>();
 
   if (error || !data) {
@@ -123,7 +123,7 @@ export default async function LawDetailPage({
   }
   const isAdmin = profile?.is_admin ?? false;
 
-  const parsedSearchParams = toSearchParams(resolvedSearchParams);
+  const parsedSearchParams = toSearchParams(await searchParams);
   const pageParam = Number(parsedSearchParams.get("commentsPage"));
   const currentPage = Number.isNaN(pageParam) || pageParam < 1 ? 1 : pageParam;
   const rangeStart = (currentPage - 1) * COMMENTS_PER_PAGE;
@@ -180,19 +180,20 @@ export default async function LawDetailPage({
   const currentUserStance =
     stanceRows?.find((row) => row.user_id === user?.id)?.stance ?? null;
 
-  const commentRows = (commentsData ?? []) as unknown as CommentRow[];
-  const comments: CommentItem[] = commentRows.map((comment) => ({
-    id: comment.id,
-    content: comment.content,
-    created_at: comment.created_at,
-    user_id: comment.user_id,
-    author: comment.profiles
-      ? {
-          display_name: comment.profiles.display_name,
-          state: comment.profiles.state,
-        }
-      : null,
-  }));
+  const comments: CommentItem[] =
+    commentsData?.map((comment) => ({
+      id: comment.id,
+      content: comment.content,
+      created_at: comment.created_at,
+      user_id: comment.user_id,
+      author:
+        comment.profiles && comment.profiles.length > 0
+          ? {
+              display_name: comment.profiles[0].display_name,
+              state: comment.profiles[0].state ?? null,
+            }
+          : null,
+    })) ?? ([] as CommentItem[]);
 
   const totalComments = commentsCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));
