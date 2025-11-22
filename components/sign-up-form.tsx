@@ -26,6 +26,7 @@ export function SignUpForm({
   const [cpf, setCpf] = useState("");
   const [stateUf, setStateUf] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,10 +62,11 @@ export function SignUpForm({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${window.location.origin}/`,
           data: {
             cpf: normalizedCpf,
             state: stateUf,
+            display_name: displayName,
           },
         },
       });
@@ -87,6 +89,16 @@ export function SignUpForm({
         <CardContent>
           <form onSubmit={handleSignUp}>
             <div className="flex flex-col gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="display_name">Nome completo</Label>
+                <Input
+                  id="display_name"
+                  placeholder="João da Silva"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                />
+              </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input

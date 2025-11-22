@@ -12,12 +12,14 @@ import {
   STATE_FILTER_OPTIONS,
   type LawFilters,
 } from "@/lib/filters";
+import { User } from "@supabase/supabase-js";
 
 type Props = {
   initialFilters: LawFilters;
+  user: User | null;
 };
 
-export function LawFilters({ initialFilters }: Props) {
+export function LawFilters({ initialFilters, user }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -46,7 +48,7 @@ export function LawFilters({ initialFilters }: Props) {
         scroll: false,
       });
     },
-    [pathname, router, searchParams],
+    [pathname, router, searchParams]
   );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -83,7 +85,7 @@ export function LawFilters({ initialFilters }: Props) {
           id="state"
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onChange={selectHandler("state")}
-          value={initialFilters.state}
+          value={user?.user_metadata.state || initialFilters.state || ""}
         >
           {STATE_FILTER_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -133,4 +135,3 @@ export function LawFilters({ initialFilters }: Props) {
     </form>
   );
 }
-

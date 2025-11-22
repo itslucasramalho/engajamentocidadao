@@ -51,6 +51,10 @@ export default async function LawsPage({ searchParams }: PageProps) {
 
   const supabase = await createClient();
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   let query = supabase
     .from("laws")
     .select(
@@ -126,7 +130,7 @@ export default async function LawsPage({ searchParams }: PageProps) {
         </p>
       </header>
 
-      <LawFilters initialFilters={filters} />
+      <LawFilters initialFilters={filters} user={user} />
 
       <section className="space-y-4">
         {laws.length === 0 ? (
