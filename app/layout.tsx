@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   title: "Engajamento Cidadão",
   description:
     "Acompanhe projetos de lei, entenda seus impactos e compartilhe sua opinião com outros cidadãos.",
+  icons: {
+    icon: "/app-icon.svg",
+    shortcut: "/app-icon.svg",
+    apple: "/app-icon.svg",
+  },
 };
 
 const geistSans = Geist({
