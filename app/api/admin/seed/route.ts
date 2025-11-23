@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminRole } from "@/lib/utils";
 
 const SAMPLE_LAWS = [
   {
@@ -50,11 +51,11 @@ export async function POST() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("is_admin")
+    .select("role")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile?.is_admin) {
+  if (!isAdminRole(profile?.role)) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 403 });
   }
 

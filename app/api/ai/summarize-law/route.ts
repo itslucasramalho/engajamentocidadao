@@ -3,6 +3,7 @@ import { extname } from "node:path";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { summarizeLongText } from "@/lib/openai";
+import { isAdminRole } from "@/lib/utils";
 
 export const runtime = "nodejs";
 
@@ -86,11 +87,11 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabaseAuth
     .from("profiles")
-    .select("is_admin")
+    .select("role")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile?.is_admin) {
+  if (!isAdminRole(profile?.role)) {
     return NextResponse.json(
       { error: "Apenas admins podem atualizar o resumo" },
       { status: 403 }

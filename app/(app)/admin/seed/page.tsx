@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminRole } from "@/lib/utils";
 import { SeedDemoButton } from "@/components/seed-demo-button";
 
 export default async function SeedPage() {
@@ -14,12 +15,12 @@ export default async function SeedPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("is_admin")
+    .select("role")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile?.is_admin) {
-    redirect("/laws");
+  if (!isAdminRole(profile?.role)) {
+    redirect("/");
   }
 
   return (

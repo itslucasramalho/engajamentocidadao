@@ -3,11 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppSidebar, type SidebarProfile } from "@/components/sidebar";
 
-export default async function AppLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default async function AppLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -19,7 +15,7 @@ export default async function AppLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, state, is_admin")
+    .select("id, display_name, state, role")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -28,7 +24,7 @@ export default async function AppLayout({
         id: profile.id,
         display_name: profile.display_name,
         state: profile.state,
-        is_admin: profile.is_admin,
+        role: profile.role,
       }
     : null;
 
@@ -59,4 +55,3 @@ export default async function AppLayout({
     </div>
   );
 }
-

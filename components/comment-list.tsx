@@ -6,10 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { getStateLabel } from "@/lib/filters";
+import { UserAvatar } from "@/components/user-avatar";
+import { VerifiedBadge } from "@/components/verified-badge";
+import type { UserRole } from "@/lib/utils";
 
 export type CommentAuthor = {
   display_name: string | null;
   state: string | null;
+  role?: UserRole | null;
 };
 
 export type CommentItem = {
@@ -76,19 +80,27 @@ export function CommentList({ comments, currentUserId }: CommentListProps) {
             key={comment.id}
             className="rounded-lg border px-4 py-3 shadow-sm"
           >
-            <div className="flex items-start gap-3 text-sm">
-              <div className="flex-1 space-y-1">
-                <p className="font-semibold">
-                  {comment.author?.display_name ?? "Cidadão"}
+            <div className="flex items-start gap-3">
+              <UserAvatar
+                name={comment.author?.display_name ?? "Cidadão"}
+                identifier={comment.user_id}
+                size="sm"
+              />
+              <div className="flex-1 space-y-2 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">
+                    {comment.author?.display_name ?? "Cidadão"}
+                  </span>
+                  {comment.author?.role === "verified" && (
+                    <VerifiedBadge label="Verificado" className="text-[11px]" />
+                  )}
                   {comment.author?.state && (
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {getStateLabel(comment.author.state)}
                     </span>
                   )}
-                </p>
-                <p className="text-muted-foreground">
-                  {comment.content}
-                </p>
+                </div>
+                <p className="text-muted-foreground">{comment.content}</p>
                 <p className="text-xs text-muted-foreground">
                   {dateFormatter.format(new Date(comment.created_at))}
                 </p>

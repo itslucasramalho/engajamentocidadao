@@ -9,6 +9,7 @@ import { CommentList, type CommentItem } from "@/components/comment-list";
 import { CommentSummaryCard } from "@/components/comment-summary-card";
 import { StancePoll } from "@/components/stance-poll";
 import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
+import { isAdminRole, type UserRole } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 
 type LawDetailPageProps = {
@@ -112,16 +113,16 @@ export default async function LawDetailPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  let profile: { is_admin: boolean } | null = null;
+  let profile: { role: UserRole } | null = null;
   if (user?.id) {
     const { data: profileRow } = await supabase
       .from("profiles")
-      .select("is_admin")
+      .select("role")
       .eq("id", user.id)
       .maybeSingle();
     profile = profileRow;
   }
-  const isAdmin = profile?.is_admin ?? false;
+  const isAdmin = isAdminRole(profile?.role);
 
   const parsedSearchParams = toSearchParams(await searchParams);
   const pageParam = Number(parsedSearchParams.get("commentsPage"));
@@ -143,7 +144,8 @@ export default async function LawDetailPage({
         user_id,
         profiles:profiles (
           display_name,
-          state
+          state,
+          role
         )
       `,
       { count: "exact" }
@@ -181,19 +183,25 @@ export default async function LawDetailPage({
     stanceRows?.find((row) => row.user_id === user?.id)?.stance ?? null;
 
   const comments: CommentItem[] =
-    commentsData?.map((comment) => ({
-      id: comment.id,
-      content: comment.content,
-      created_at: comment.created_at,
-      user_id: comment.user_id,
-      author:
-        comment.profiles && comment.profiles.length > 0
+    commentsData?.map((comment) => {
+      const profile = Array.isArray(comment.profiles)
+        ? comment.profiles[0]
+        : comment.profiles;
+
+      return {
+        id: comment.id,
+        content: comment.content,
+        created_at: comment.created_at,
+        user_id: comment.user_id,
+        author: profile
           ? {
-              display_name: comment.profiles[0].display_name,
-              state: comment.profiles[0].state ?? null,
+              display_name: profile.display_name,
+              state: profile.state ?? null,
+              role: profile.role ?? null,
             }
           : null,
-    })) ?? ([] as CommentItem[]);
+      };
+    }) ?? ([] as CommentItem[]);
 
   const totalComments = commentsCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalComments / COMMENTS_PER_PAGE));
@@ -328,6 +336,11 @@ export default async function LawDetailPage({
                   {totalComments} comentário(s)
                 </p>
               </div>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/forum?lawId=${data.id}`}>
+                  Ver tópicos no fórum
+                </Link>
+              </Button>
             </div>
             <CommentForm lawId={data.id} />
             <CommentList comments={comments} currentUserId={user?.id} />

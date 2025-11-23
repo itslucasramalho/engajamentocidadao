@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminLawForm } from "@/components/admin-law-form";
 import { createClient } from "@/lib/supabase/server";
+import { canManageLaws } from "@/lib/utils";
 
 export default async function AdminNewLawPage() {
   const supabase = await createClient();
@@ -15,12 +16,12 @@ export default async function AdminNewLawPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("is_admin")
+    .select("role")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile?.is_admin) {
-    redirect("/laws");
+  if (!canManageLaws(profile?.role)) {
+    redirect("/");
   }
 
   return (
