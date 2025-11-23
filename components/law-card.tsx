@@ -41,63 +41,66 @@ export function LawCard({ law }: { law: LawCardData }) {
   ).toLocaleDateString("pt-BR");
 
   return (
-    <Card className="flex flex-col gap-4 border border-border/60 p-5 shadow-sm transition hover:border-primary/50">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant={statusMeta.variant}>{law.status}</Badge>
-        <Badge variant="outline">{getPropositionTypeLabel(law.type)}</Badge>
-        {law.highlightLabel && (
-          <Badge
-            variant="default"
-            className="bg-primary text-primary-foreground"
-          >
-            {law.highlightLabel}
-          </Badge>
-        )}
-        {law.state && <span>{getStateLabel(law.state)}</span>}
-        <span className="ml-auto text-muted-foreground">
-          Apresentado em {formattedPresentationDate}
-        </span>
-      </div>
-
-      <div>
-        <h3 className="text-xl font-semibold text-foreground">{law.title}</h3>
-        {law.number && (
-          <p className="text-sm text-muted-foreground">
-            {law.type} nº {law.number}/{law.year}
-          </p>
-        )}
-        {law.status_situation && (
-          <p className="text-xs text-muted-foreground">
-            {law.status_situation}
-          </p>
-        )}
-        {law.author && (
-          <p className="text-xs text-muted-foreground">
-            Autor(a): {law.author}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <MessageSquare className="h-4 w-4" />
-          {law.commentsCount} comentários
-        </span>
-        <span className="flex items-center gap-1">
-          <ThumbsUp className="h-4 w-4" />
-          {law.stancesCount} respostas na enquete
-        </span>
-        <div className="ml-auto flex items-center gap-3 text-sm font-medium">
-          <Link
-            href={`/${law.id}`}
-            className="inline-flex items-center gap-1 text-primary hover:underline"
-          >
-            Ver detalhes
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+    <Link
+      href={`/${law.id}`}
+      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+      aria-label={`Ver detalhes da proposição ${law.title}`}
+    >
+      <Card className="flex flex-col gap-4 border border-border/60 p-5 shadow-sm transition hover:-translate-y-0.5 group-hover:border-emerald-300 group-hover:bg-emerald-50">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant={statusMeta.variant}>{law.status}</Badge>
+          <Badge variant="outline">{getPropositionTypeLabel(law.type)}</Badge>
+          {law.highlightLabel && (
+            <Badge
+              variant="default"
+              className="bg-primary text-primary-foreground"
+            >
+              {law.highlightLabel}
+            </Badge>
+          )}
+          {law.state && <span>{getStateLabel(law.state)}</span>}
+          <span className="ml-auto text-muted-foreground">
+            Apresentado em {formattedPresentationDate}
+          </span>
         </div>
-      </div>
-    </Card>
+
+        <div>
+          <h3 className="text-xl font-semibold text-foreground">{law.title}</h3>
+          {law.number && (
+            <p className="text-sm text-muted-foreground">
+              {law.type} nº {law.number}/{law.year}
+            </p>
+          )}
+          {law.status_situation && (
+            <p className="text-xs text-muted-foreground">
+              {law.status_situation}
+            </p>
+          )}
+          {law.author && (
+            <p className="text-xs text-muted-foreground">
+              Autor(a): {law.author}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <MessageSquare className="h-4 w-4" />
+            {law.commentsCount} comentários
+          </span>
+          <span className="flex items-center gap-1">
+            <ThumbsUp className="h-4 w-4" />
+            {law.stancesCount} respostas na enquete
+          </span>
+          <div className="ml-auto flex items-center gap-3 text-sm font-medium text-primary">
+            <span className="inline-flex items-center gap-1 transition group-hover:underline">
+              Ver detalhes
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </div>
+        </div>
+      </Card>
+    </Link>
   );
 }
 

@@ -30,9 +30,11 @@ export function HotTopicsStrip({ topics }: Props) {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {topics.map((topic) => (
-          <article
+          <Link
             key={topic.id}
-            className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background/80 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50"
+            href={`/${topic.id}`}
+            className="group flex flex-col gap-3 rounded-xl border border-border/60 bg-background/80 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+            aria-label={`Abrir detalhes da proposição ${topic.title}`}
           >
             <div className="flex items-start justify-between gap-2">
               <Badge
@@ -70,13 +72,10 @@ export function HotTopicsStrip({ topics }: Props) {
                 icon={<TrendingUp className="h-3 w-3 text-emerald-500" />}
               />
             </dl>
-            <Link
-              href={`/${topic.id}`}
-              className="text-sm font-medium text-primary hover:underline"
-            >
+            <span className="text-sm font-medium text-primary transition group-hover:underline">
               Abrir detalhes →
-            </Link>
-          </article>
+            </span>
+          </Link>
         ))}
       </div>
     </section>

@@ -297,20 +297,13 @@ export default async function LawDetailPage({
           </section>
 
           <section className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">
-                  Comentários da comunidade
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {totalComments} comentário(s)
-                </p>
-              </div>
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/forum?propositionId=${proposition.id}`}>
-                  Ver tópicos no fórum
-                </Link>
-              </Button>
+            <div className="space-y-1">
+              <h2 className="text-lg font-semibold text-foreground">
+                Comentários da comunidade
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {totalComments} comentário(s)
+              </p>
             </div>
             <CommentForm propositionId={proposition.id} />
             <CommentList comments={comments} currentUserId={user?.id} />

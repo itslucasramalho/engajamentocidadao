@@ -3,24 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ForumTopicForm } from "@/components/forum/forum-topic-form";
 
-type PageProps = {
-  searchParams?: Promise<
-    Record<string, string | string[] | undefined> | undefined
-  >;
-};
-
-const PROPOSITION_FILTER_LIMIT = 100;
-
-const getParamValue = (
-  params: Record<string, string | string[] | undefined>,
-  key: string
-) => {
-  const value = params[key];
-  if (!value) return undefined;
-  return Array.isArray(value) ? value[0] : value;
-};
-
-export default async function NewForumTopicPage({ searchParams }: PageProps) {
+export default async function NewForumTopicPage() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -29,19 +12,6 @@ export default async function NewForumTopicPage({ searchParams }: PageProps) {
   if (!user) {
     redirect("/auth/login");
   }
-
-  const resolved = (await searchParams) ?? {};
-  const propositionIdParam = getParamValue(resolved, "propositionId");
-  const presetPropositionId =
-    propositionIdParam && propositionIdParam !== "all"
-      ? propositionIdParam
-      : undefined;
-
-  const { data: propositionOptions } = await supabase
-    .from("propositions")
-    .select("id, title")
-    .order("presentation_date", { ascending: false })
-    .limit(PROPOSITION_FILTER_LIMIT);
 
   return (
     <div className="space-y-8">
@@ -60,16 +30,13 @@ export default async function NewForumTopicPage({ searchParams }: PageProps) {
             Conte sua ideia para autoridades e cidadãos
           </h1>
           <p className="text-sm text-muted-foreground">
-            Títulos claros ajudam outras pessoas a encontrarem sua discussão. Se
-            fizer sentido, relacione à proposição que motivou o debate.
+            Títulos claros ajudam outras pessoas a encontrarem sua discussão.
+            Foque no problema, solução ou tema que deseja debater.
           </p>
         </div>
       </header>
 
-      <ForumTopicForm
-        propositionOptions={propositionOptions ?? []}
-        presetPropositionId={presetPropositionId}
-      />
+      <ForumTopicForm />
     </div>
   );
 }

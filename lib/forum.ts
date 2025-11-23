@@ -5,10 +5,6 @@ type TypedClient = SupabaseClient<Database>;
 
 type ProfileRow = Pick<Tables<"profiles">, "id" | "display_name" | "role">;
 type LawRow = Pick<Tables<"laws">, "id" | "title" | "number" | "status">;
-type PropositionRow = Pick<
-  Tables<"propositions">,
-  "id" | "title" | "number" | "status" | "type" | "year"
->;
 
 const normalizeRelation = <T>(relation?: T | T[] | null): T | null => {
   if (!relation) return null;
@@ -20,21 +16,18 @@ export type ForumAuthor = ProfileRow | null;
 export type ForumTopicWithMeta = Tables<"forum_topics"> & {
   author: ForumAuthor;
   law: LawRow | null;
-  proposition: PropositionRow | null;
   commentsCount: number;
 };
 
 type ForumTopicRow = Tables<"forum_topics"> & {
   profiles: ForumAuthor | ForumAuthor[];
   laws: LawRow | LawRow[] | null;
-  propositions: PropositionRow | PropositionRow[] | null;
   forum_comments: { count: number | null }[] | null;
 };
 
 export type ForumTopicFilters = {
   search?: string;
   lawId?: string;
-  propositionId?: string;
   page?: number;
   pageSize?: number;
 };
@@ -62,7 +55,6 @@ export async function listForumTopics(
         created_at,
         updated_at,
         law_id,
-        proposition_id,
         user_id,
         profiles:profiles (
           id,
@@ -75,14 +67,6 @@ export async function listForumTopics(
           number,
           status
         ),
-        propositions:propositions (
-          id,
-          title,
-          number,
-          status,
-          type,
-          year
-        ),
         forum_comments:forum_comments(count)
       `,
       { count: "exact" }
@@ -93,9 +77,6 @@ export async function listForumTopics(
 
   if (filters.lawId) {
     query = query.eq("law_id", filters.lawId);
-  }
-  if (filters.propositionId) {
-    query = query.eq("proposition_id", filters.propositionId);
   }
 
   if (filters.search) {
@@ -113,12 +94,10 @@ export async function listForumTopics(
     const row = topic as ForumTopicRow;
     const author = normalizeRelation(row.profiles);
     const law = normalizeRelation(row.laws);
-    const proposition = normalizeRelation(row.propositions);
     const formatted: ForumTopicWithMeta = {
       ...row,
       author,
       law,
-      proposition,
       commentsCount: row.forum_comments?.[0]?.count ?? 0,
     };
     return formatted;
@@ -148,7 +127,6 @@ export async function getForumTopicById(
         created_at,
         updated_at,
         law_id,
-        proposition_id,
         user_id,
         profiles:profiles (
           id,
@@ -160,14 +138,6 @@ export async function getForumTopicById(
           title,
           number,
           status
-        ),
-        propositions:propositions (
-          id,
-          title,
-          number,
-          status,
-          type,
-          year
         ),
         forum_comments:forum_comments(count)
       `
@@ -183,7 +153,6 @@ export async function getForumTopicById(
     ...data,
     author: normalizeRelation(data.profiles),
     law: normalizeRelation(data.laws),
-    proposition: normalizeRelation(data.propositions),
     commentsCount: data.forum_comments?.[0]?.count ?? 0,
   };
 
@@ -255,7 +224,6 @@ export type CreateForumTopicPayload = {
   content: string;
   userId: string;
   lawId?: string | null;
-  propositionId?: string | null;
 };
 
 export async function createForumTopic(
@@ -269,7 +237,6 @@ export async function createForumTopic(
       content: payload.content,
       user_id: payload.userId,
       law_id: payload.lawId ?? null,
-      proposition_id: payload.propositionId ?? null,
     })
     .select("id")
     .single();
@@ -344,4 +311,3 @@ export async function toggleForumCommentLike(
 
   return { liked: true };
 }
-

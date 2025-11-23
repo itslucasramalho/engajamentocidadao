@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ForumCommentForm } from "@/components/forum/forum-comment-form";
 import { ForumCommentList } from "@/components/forum/forum-comment-list";
 import { getForumTopicById, listForumComments } from "@/lib/forum";
@@ -63,17 +62,6 @@ export default async function ForumTopicPage({ params }: PageProps) {
               {topic.status}
             </span>
           )}
-          {(() => {
-            const related = topic.proposition ?? topic.law;
-            if (!related) return null;
-            return (
-              <Button asChild size="sm" variant="outline">
-                <Link href={`/${related.id}`}>
-                  Ver proposição relacionada ({related.number ?? related.title})
-                </Link>
-              </Button>
-            );
-          })()}
         </div>
       </header>
 

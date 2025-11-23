@@ -11,8 +11,6 @@ type PageProps = {
   >;
 };
 
-const PROPOSITION_FILTER_LIMIT = 100;
-
 const getParamValue = (
   params: Record<string, string | string[] | undefined>,
   key: string
@@ -22,20 +20,9 @@ const getParamValue = (
   return Array.isArray(value) ? value[0] : value;
 };
 
-const buildPageLink = ({
-  page,
-  search,
-  propositionId,
-}: {
-  page: number;
-  search?: string;
-  propositionId?: string;
-}) => {
+const buildPageLink = ({ page, search }: { page: number; search?: string }) => {
   const query = new URLSearchParams();
   if (search) query.set("search", search);
-  if (propositionId && propositionId !== "all") {
-    query.set("propositionId", propositionId);
-  }
   if (page > 1) query.set("page", page.toString());
   const qs = query.toString();
   return qs ? `/forum?${qs}` : "/forum";
@@ -44,29 +31,15 @@ const buildPageLink = ({
 export default async function ForumPage({ searchParams }: PageProps) {
   const resolved = (await searchParams) ?? {};
   const search = getParamValue(resolved, "search") ?? "";
-  const fallbackLawId = getParamValue(resolved, "lawId");
-  const selectedProposition =
-    getParamValue(resolved, "propositionId") ?? fallbackLawId ?? "all";
   const pageParam = Number(getParamValue(resolved, "page") ?? "1");
   const currentPage = Number.isNaN(pageParam) ? 1 : Math.max(1, pageParam);
 
   const supabase = await createClient();
+  const { topics, count, pageSize } = await listForumTopics(supabase, {
+    search: search || undefined,
+    page: currentPage,
+  });
 
-  const [{ topics, count, pageSize }, propositionOptionsResult] = await Promise.all([
-    listForumTopics(supabase, {
-      search: search || undefined,
-      propositionId:
-        selectedProposition === "all" ? undefined : selectedProposition,
-      page: currentPage,
-    }),
-    supabase
-      .from("propositions")
-      .select("id, title")
-      .order("presentation_date", { ascending: false })
-      .limit(PROPOSITION_FILTER_LIMIT),
-  ]);
-
-  const propositionOptions = propositionOptionsResult.data ?? [];
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / pageSize));
   const hasPrevious = currentPage > 1;
   const hasNext = currentPage < totalPages;
@@ -80,11 +53,11 @@ export default async function ForumPage({ searchParams }: PageProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              Converse sobre proposições e prioridades locais
+              Converse sobre prioridades e temas locais
             </h1>
             <p className="text-sm text-muted-foreground">
-              Crie tópicos, conte como cada proposta impacta sua realidade e
-              ajude a priorizar ações.
+              Crie tópicos, conte como cada tema impacta sua realidade e ajude a
+              priorizar ações coletivas.
             </p>
           </div>
           <Button asChild>
@@ -95,10 +68,6 @@ export default async function ForumPage({ searchParams }: PageProps) {
 
       <ForumTopicFilters
         initialSearch={search}
-        initialPropositionId={
-          selectedProposition !== "all" ? selectedProposition : null
-        }
-        propositionOptions={propositionOptions}
         totalCount={count ?? topics.length}
       />
 
@@ -112,7 +81,6 @@ export default async function ForumPage({ searchParams }: PageProps) {
                 ? buildPageLink({
                     page: currentPage - 1,
                     search: search || undefined,
-                    propositionId: selectedProposition,
                   })
                 : "/forum"
             }
@@ -132,7 +100,6 @@ export default async function ForumPage({ searchParams }: PageProps) {
                 ? buildPageLink({
                     page: currentPage + 1,
                     search: search || undefined,
-                    propositionId: selectedProposition,
                   })
                 : "/forum"
             }
