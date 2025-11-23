@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { chatCompletion } from "@/lib/openai";
 
 type RequestBody = {
+  propositionId?: string;
   lawId?: string;
 };
 
@@ -37,11 +38,11 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as RequestBody | null;
-  const lawId = body?.lawId;
+  const target = resolveSummaryTarget(body);
 
-  if (!lawId) {
+  if (!target) {
     return NextResponse.json(
-      { error: "lawId é obrigatório" },
+      { error: "propositionId é obrigatório" },
       { status: 400 },
     );
   }
@@ -49,11 +50,16 @@ export async function POST(request: Request) {
   try {
     const supabase = createAdminClient();
 
-    const { data: law } = await supabase
-      .from("laws")
-      .select("title")
-      .eq("id", lawId)
-      .maybeSingle();
+    const titleQuery =
+      target.table === "propositions"
+        ? supabase
+            .from("propositions")
+            .select("title")
+            .eq("id", target.id)
+            .maybeSingle()
+        : supabase.from("laws").select("title").eq("id", target.id).maybeSingle();
+
+    const { data: recordTitle } = await titleQuery;
 
     const {
       data: comments,
@@ -62,7 +68,7 @@ export async function POST(request: Request) {
     } = await supabase
       .from("comments")
       .select("id, content", { count: "exact" })
-      .eq("law_id", lawId)
+      .eq(target.column, target.id)
       .order("created_at", { ascending: false })
       .limit(MAX_COMMENTS);
 
@@ -91,7 +97,11 @@ export async function POST(request: Request) {
       })
       .join("\n");
 
-    const lawTitle = law?.title ?? "Projeto de lei";
+    const lawTitle =
+      recordTitle?.title ??
+      (target.table === "propositions"
+        ? "Proposição legislativa"
+        : "Projeto de lei");
     const analyzedTotal = comments.length;
     const aiResponse = await chatCompletion(
       [
@@ -112,19 +122,19 @@ Retorne o JSON solicitado.`,
 
     const parsed = parseAiSummary(aiResponse);
 
-    const summaryText = parsed.summary;
+    const cleanSummary = stripMarkdown(parsed.summary);
     const sentiment = parsed.sentiment;
 
     const { error: insertError } = await supabase
       .from("comment_summaries")
       .insert({
-        law_id: lawId,
+        [target.column]: target.id,
         total_comments: count ?? analyzedTotal,
-        summary_text: summaryText,
+        summary_text: cleanSummary,
         sentiment,
         updated_at: new Date().toISOString(),
         last_comment_id: comments?.[0]?.id ?? null,
-      });
+      } as Record<string, unknown>);
 
     if (insertError) {
       throw insertError;
@@ -167,5 +177,35 @@ function parseAiSummary(raw: string): AiSummary {
 function extractJson(payload: string) {
   const match = payload.match(/\{[\s\S]*\}/);
   return match?.[0];
+}
+
+function stripMarkdown(value: string) {
+  return value
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[[^\]]*]\([^)]+\)/g, "")
+    .replace(/\[([^\]]+)]\([^)]+\)/g, "$1")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/_(.*?)_/g, "$1")
+    .replace(/~~(.*?)~~/g, "$1")
+    .replace(/^>{1,}\s?/gm, "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .trim();
+}
+
+type SummaryTarget =
+  | { column: "proposition_id"; table: "propositions"; id: string }
+  | { column: "law_id"; table: "laws"; id: string }
+  | null;
+
+function resolveSummaryTarget(body: RequestBody | null): SummaryTarget {
+  if (body?.propositionId) {
+    return { column: "proposition_id", table: "propositions", id: body.propositionId };
+  }
+  if (body?.lawId) {
+    return { column: "law_id", table: "laws", id: body.lawId };
+  }
+  return null;
 }
 

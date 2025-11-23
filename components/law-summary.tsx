@@ -1,47 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
 
 type LawSummaryProps = {
-  lawId: string;
+  propositionId: string;
   summary: string | null;
   updatedAt: string | null;
   isAdmin: boolean;
 };
 
 export function LawSummary({
-  lawId,
+  propositionId,
   summary,
   updatedAt,
   isAdmin,
 }: LawSummaryProps) {
   const router = useRouter();
+  const [content, setContent] = useState(summary);
+  const [lastUpdated, setLastUpdated] = useState(updatedAt);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const autoRequestedRef = useRef(false);
 
-  const generateSummary = async () => {
-    setIsLoading(true);
+  useEffect(() => {
+    setContent(summary);
+    setLastUpdated(updatedAt);
+    setStatusMessage(null);
     setError(null);
-    try {
-      const response = await fetch("/api/ai/summarize-law", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lawId }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload.error || "Erro ao gerar resumo.");
+    autoRequestedRef.current = false;
+  }, [summary, updatedAt, propositionId]);
+
+  const requestSummary = useCallback(
+    async ({ force = false }: { force?: boolean } = {}) => {
+      setIsLoading(true);
+      setError(null);
+      setStatusMessage(
+        force
+          ? "Atualizando resumo com IA..."
+          : "Gerando resumo automaticamente, aguarde alguns segundos..."
+      );
+      try {
+        const response = await fetch(
+          force
+            ? "/api/ai/summarize-law"
+            : `/api/propositions/${propositionId}/ensure-summary`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            ...(force ? { body: JSON.stringify({ propositionId }) } : {}),
+          }
+        );
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok && response.status !== 202) {
+          throw new Error(payload.error || "Erro ao gerar resumo.");
+        }
+
+        if (payload.summary) {
+          setContent(payload.summary);
+          setLastUpdated(payload.updatedAt ?? new Date().toISOString());
+          setStatusMessage(null);
+          router.refresh();
+          return;
+        }
+
+        if (response.status === 202 || payload.status === "no_source") {
+          setStatusMessage(
+            payload.message ||
+              "Ainda não há dados suficientes para gerar o resumo desta proposição."
+          );
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Erro desconhecido.");
+      } finally {
+        setIsLoading(false);
       }
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro desconhecido.");
-    } finally {
-      setIsLoading(false);
+    },
+    [propositionId, router]
+  );
+
+  useEffect(() => {
+    if (content || autoRequestedRef.current) {
+      return;
     }
-  };
+    autoRequestedRef.current = true;
+    requestSummary();
+  }, [content, requestSummary]);
 
   return (
     <section className="rounded-xl border bg-card p-6 shadow-sm">
@@ -51,9 +98,11 @@ export function LawSummary({
             Resumo simplificado
           </p>
           <p className="text-xs text-muted-foreground">
-            {updatedAt
-              ? `Atualizado em ${new Date(updatedAt).toLocaleString("pt-BR")}`
-              : "Gere um resumo com linguagem acessível a qualquer cidadão."}
+            {statusMessage
+              ? statusMessage
+              : lastUpdated
+              ? `Atualizado em ${new Date(lastUpdated).toLocaleString("pt-BR")}`
+              : "Geramos automaticamente um resumo em linguagem acessível sempre que você abre a proposição."}
           </p>
         </div>
         {isAdmin && (
@@ -62,24 +111,23 @@ export function LawSummary({
             variant="outline"
             size="sm"
             className="inline-flex items-center gap-2"
-            onClick={generateSummary}
+            onClick={() => requestSummary({ force: true })}
             disabled={isLoading}
           >
             <Sparkles className="h-4 w-4" />
             {isLoading
               ? "Gerando..."
-              : summary
-                ? "Atualizar resumo"
-                : "Gerar resumo"}
+              : content
+              ? "Atualizar resumo"
+              : "Gerar resumo"}
           </Button>
         )}
       </div>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        {summary ??
-          "Ainda não processamos este projeto com IA. Assim que o arquivo for carregado ou o admin solicitar, exibiremos uma versão em linguagem simples."}
+        {content ??
+          "Estamos preparando este resumo com a ajuda da IA. Ele aparecerá aqui em alguns instantes assim que o processamento terminar."}
       </p>
       {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
     </section>
   );
 }
-

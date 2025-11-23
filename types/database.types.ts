@@ -18,7 +18,8 @@ export type Database = {
         Row: {
           id: string
           last_comment_id: string | null
-          law_id: string
+          law_id: string | null
+          proposition_id: string | null
           sentiment: Json
           summary_text: string | null
           total_comments: number
@@ -27,7 +28,8 @@ export type Database = {
         Insert: {
           id?: string
           last_comment_id?: string | null
-          law_id: string
+          law_id?: string | null
+          proposition_id?: string | null
           sentiment?: Json
           summary_text?: string | null
           total_comments?: number
@@ -36,7 +38,8 @@ export type Database = {
         Update: {
           id?: string
           last_comment_id?: string | null
-          law_id?: string
+          law_id?: string | null
+          proposition_id?: string | null
           sentiment?: Json
           summary_text?: string | null
           total_comments?: number
@@ -57,6 +60,13 @@ export type Database = {
             referencedRelation: "laws"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "comment_summaries_proposition_id_fkey"
+            columns: ["proposition_id"]
+            isOneToOne: false
+            referencedRelation: "propositions"
+            referencedColumns: ["id"]
+          },
         ]
       }
       comments: {
@@ -64,21 +74,24 @@ export type Database = {
           content: string
           created_at: string
           id: string
-          law_id: string
+          law_id: string | null
+          proposition_id: string | null
           user_id: string
         }
         Insert: {
           content: string
           created_at?: string
           id?: string
-          law_id: string
+          law_id?: string | null
+          proposition_id?: string | null
           user_id: string
         }
         Update: {
           content?: string
           created_at?: string
           id?: string
-          law_id?: string
+          law_id?: string | null
+          proposition_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -87,6 +100,13 @@ export type Database = {
             columns: ["law_id"]
             isOneToOne: false
             referencedRelation: "laws"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_proposition_id_fkey"
+            columns: ["proposition_id"]
+            isOneToOne: false
+            referencedRelation: "propositions"
             referencedColumns: ["id"]
           },
           {
@@ -183,6 +203,7 @@ export type Database = {
           id: string
           is_pinned: boolean
           law_id: string | null
+          proposition_id: string | null
           status: string
           title: string
           updated_at: string
@@ -194,6 +215,7 @@ export type Database = {
           id?: string
           is_pinned?: boolean
           law_id?: string | null
+          proposition_id?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -205,6 +227,7 @@ export type Database = {
           id?: string
           is_pinned?: boolean
           law_id?: string | null
+          proposition_id?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -216,6 +239,13 @@ export type Database = {
             columns: ["law_id"]
             isOneToOne: false
             referencedRelation: "laws"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "forum_topics_proposition_id_fkey"
+            columns: ["proposition_id"]
+            isOneToOne: false
+            referencedRelation: "propositions"
             referencedColumns: ["id"]
           },
           {
@@ -313,22 +343,130 @@ export type Database = {
         }
         Relationships: []
       }
+      propositions: {
+        Row: {
+          ai_summary: string | null
+          ai_summary_updated_at: string | null
+          author: string | null
+          author_party: string | null
+          author_state: string | null
+          camara_id: number
+          created_at: string
+          ementa: string | null
+          ementa_detalhada: string | null
+          fetched_at: string
+          fetched_range_end: string | null
+          fetched_range_start: string | null
+          full_text_url: string | null
+          house: string
+          id: string
+          keywords: string[] | null
+          number: number
+          origin: string | null
+          presentation_date: string
+          sigla_tipo: string
+          source_url: string | null
+          status: string
+          status_code: number | null
+          status_date: string | null
+          status_situation: string | null
+          theme: string | null
+          title: string
+          tramitacao_url: string | null
+          type: string
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          ai_summary?: string | null
+          ai_summary_updated_at?: string | null
+          author?: string | null
+          author_party?: string | null
+          author_state?: string | null
+          camara_id: number
+          created_at?: string
+          ementa?: string | null
+          ementa_detalhada?: string | null
+          fetched_at?: string
+          fetched_range_end?: string | null
+          fetched_range_start?: string | null
+          full_text_url?: string | null
+          house?: string
+          id?: string
+          keywords?: string[] | null
+          number: number
+          origin?: string | null
+          presentation_date: string
+          sigla_tipo: string
+          source_url?: string | null
+          status: string
+          status_code?: number | null
+          status_date?: string | null
+          status_situation?: string | null
+          theme?: string | null
+          title: string
+          tramitacao_url?: string | null
+          type: string
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          ai_summary?: string | null
+          ai_summary_updated_at?: string | null
+          author?: string | null
+          author_party?: string | null
+          author_state?: string | null
+          camara_id?: number
+          created_at?: string
+          ementa?: string | null
+          ementa_detalhada?: string | null
+          fetched_at?: string
+          fetched_range_end?: string | null
+          fetched_range_start?: string | null
+          full_text_url?: string | null
+          house?: string
+          id?: string
+          keywords?: string[] | null
+          number?: number
+          origin?: string | null
+          presentation_date?: string
+          sigla_tipo?: string
+          source_url?: string | null
+          status?: string
+          status_code?: number | null
+          status_date?: string | null
+          status_situation?: string | null
+          theme?: string | null
+          title?: string
+          tramitacao_url?: string | null
+          type?: string
+          updated_at?: string
+          year?: number
+        }
+        Relationships: []
+      }
       stances: {
         Row: {
           created_at: string
-          law_id: string
+          id: string
+          law_id: string | null
+          proposition_id: string | null
           stance: string
           user_id: string
         }
         Insert: {
           created_at?: string
-          law_id: string
+          id?: string
+          law_id?: string | null
+          proposition_id?: string | null
           stance: string
           user_id: string
         }
         Update: {
           created_at?: string
-          law_id?: string
+          id?: string
+          law_id?: string | null
+          proposition_id?: string | null
           stance?: string
           user_id?: string
         }
@@ -338,6 +476,13 @@ export type Database = {
             columns: ["law_id"]
             isOneToOne: false
             referencedRelation: "laws"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stances_proposition_id_fkey"
+            columns: ["proposition_id"]
+            isOneToOne: false
+            referencedRelation: "propositions"
             referencedColumns: ["id"]
           },
           {

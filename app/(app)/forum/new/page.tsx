@@ -9,7 +9,7 @@ type PageProps = {
   >;
 };
 
-const LAW_FILTER_LIMIT = 100;
+const PROPOSITION_FILTER_LIMIT = 100;
 
 const getParamValue = (
   params: Record<string, string | string[] | undefined>,
@@ -31,15 +31,17 @@ export default async function NewForumTopicPage({ searchParams }: PageProps) {
   }
 
   const resolved = (await searchParams) ?? {};
-  const lawIdParam = getParamValue(resolved, "lawId");
-  const presetLawId =
-    lawIdParam && lawIdParam !== "all" ? lawIdParam : undefined;
+  const propositionIdParam = getParamValue(resolved, "propositionId");
+  const presetPropositionId =
+    propositionIdParam && propositionIdParam !== "all"
+      ? propositionIdParam
+      : undefined;
 
-  const { data: lawOptions } = await supabase
-    .from("laws")
+  const { data: propositionOptions } = await supabase
+    .from("propositions")
     .select("id, title")
-    .order("title", { ascending: true })
-    .limit(LAW_FILTER_LIMIT);
+    .order("presentation_date", { ascending: false })
+    .limit(PROPOSITION_FILTER_LIMIT);
 
   return (
     <div className="space-y-8">
@@ -59,12 +61,15 @@ export default async function NewForumTopicPage({ searchParams }: PageProps) {
           </h1>
           <p className="text-sm text-muted-foreground">
             Títulos claros ajudam outras pessoas a encontrarem sua discussão. Se
-            fizer sentido, relacione à lei que motivou o debate.
+            fizer sentido, relacione à proposição que motivou o debate.
           </p>
         </div>
       </header>
 
-      <ForumTopicForm lawOptions={lawOptions ?? []} presetLawId={presetLawId} />
+      <ForumTopicForm
+        propositionOptions={propositionOptions ?? []}
+        presetPropositionId={presetPropositionId}
+      />
     </div>
   );
 }

@@ -1,50 +1,52 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
+import { getPropositionTypeLabel, getStateLabel } from "@/lib/filters";
 import { ArrowRight, MessageSquare, ThumbsUp } from "lucide-react";
 
 const STATUS_VARIANTS: Record<
-  string,
+  "positive" | "warning" | "neutral" | "negative",
   { variant: "default" | "secondary" | "outline" | "destructive" }
 > = {
-  draft: { variant: "outline" },
-  approved: { variant: "default" },
-  rejected: { variant: "destructive" },
+  positive: { variant: "default" },
+  warning: { variant: "secondary" },
+  neutral: { variant: "outline" },
+  negative: { variant: "destructive" },
 };
 
 export type LawCardData = {
   id: string;
   title: string;
-  number: string | null;
-  category: string | null;
+  type: string;
+  number: number | null;
+  year: number | null;
   status: string;
-  state: string | null;
+  status_situation: string | null;
   summary: string | null;
+  presentation_date: string;
+  author: string | null;
   commentsCount: number;
   stancesCount: number;
-  created_at: string;
+  state?: string | null;
 };
 
 export function LawCard({ law }: { law: LawCardData }) {
-  const statusMeta = STATUS_VARIANTS[law.status] ?? {
+  const statusMeta = STATUS_VARIANTS[getStatusVariant(law.status)] ?? {
     variant: "outline",
   };
 
-  const summary =
-    law.summary ??
-    "Resumo simplificado indisponível no momento. Aguardando processamento da IA.";
+  const formattedPresentationDate = new Date(
+    `${law.presentation_date}T00:00:00Z`
+  ).toLocaleDateString("pt-BR");
 
   return (
     <Card className="flex flex-col gap-4 border border-border/60 p-5 shadow-sm transition hover:border-primary/50">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant={statusMeta.variant}>{getStatusLabel(law.status)}</Badge>
-        {law.category && (
-          <Badge variant="outline">{getCategoryLabel(law.category)}</Badge>
-        )}
+        <Badge variant={statusMeta.variant}>{law.status}</Badge>
+        <Badge variant="outline">{getPropositionTypeLabel(law.type)}</Badge>
         {law.state && <span>{getStateLabel(law.state)}</span>}
         <span className="ml-auto text-muted-foreground">
-          Atualizado em {new Date(law.created_at).toLocaleDateString("pt-BR")}
+          Apresentado em {formattedPresentationDate}
         </span>
       </div>
 
@@ -52,12 +54,20 @@ export function LawCard({ law }: { law: LawCardData }) {
         <h3 className="text-xl font-semibold text-foreground">{law.title}</h3>
         {law.number && (
           <p className="text-sm text-muted-foreground">
-            Projeto nº {law.number}
+            {law.type} nº {law.number}/{law.year}
+          </p>
+        )}
+        {law.status_situation && (
+          <p className="text-xs text-muted-foreground">
+            {law.status_situation}
+          </p>
+        )}
+        {law.author && (
+          <p className="text-xs text-muted-foreground">
+            Autor(a): {law.author}
           </p>
         )}
       </div>
-
-      <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>
 
       <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
         <span className="flex items-center gap-1">
@@ -80,4 +90,22 @@ export function LawCard({ law }: { law: LawCardData }) {
       </div>
     </Card>
   );
+}
+
+function getStatusVariant(status: string) {
+  const normalized = status.toLowerCase();
+  if (normalized.includes("aprov") || normalized.includes("sancion")) {
+    return "positive";
+  }
+  if (
+    normalized.includes("arquiv") ||
+    normalized.includes("rejeit") ||
+    normalized.includes("retirad")
+  ) {
+    return "negative";
+  }
+  if (normalized.includes("aguard") || normalized.includes("parecer")) {
+    return "warning";
+  }
+  return "neutral";
 }

@@ -11,7 +11,7 @@ type PageProps = {
   >;
 };
 
-const LAW_FILTER_LIMIT = 100;
+const PROPOSITION_FILTER_LIMIT = 100;
 
 const getParamValue = (
   params: Record<string, string | string[] | undefined>,
@@ -25,15 +25,17 @@ const getParamValue = (
 const buildPageLink = ({
   page,
   search,
-  lawId,
+  propositionId,
 }: {
   page: number;
   search?: string;
-  lawId?: string;
+  propositionId?: string;
 }) => {
   const query = new URLSearchParams();
   if (search) query.set("search", search);
-  if (lawId && lawId !== "all") query.set("lawId", lawId);
+  if (propositionId && propositionId !== "all") {
+    query.set("propositionId", propositionId);
+  }
   if (page > 1) query.set("page", page.toString());
   const qs = query.toString();
   return qs ? `/forum?${qs}` : "/forum";
@@ -42,26 +44,29 @@ const buildPageLink = ({
 export default async function ForumPage({ searchParams }: PageProps) {
   const resolved = (await searchParams) ?? {};
   const search = getParamValue(resolved, "search") ?? "";
-  const selectedLaw = getParamValue(resolved, "lawId") ?? "all";
+  const fallbackLawId = getParamValue(resolved, "lawId");
+  const selectedProposition =
+    getParamValue(resolved, "propositionId") ?? fallbackLawId ?? "all";
   const pageParam = Number(getParamValue(resolved, "page") ?? "1");
   const currentPage = Number.isNaN(pageParam) ? 1 : Math.max(1, pageParam);
 
   const supabase = await createClient();
 
-  const [{ topics, count, pageSize }, lawOptionsResult] = await Promise.all([
+  const [{ topics, count, pageSize }, propositionOptionsResult] = await Promise.all([
     listForumTopics(supabase, {
       search: search || undefined,
-      lawId: selectedLaw === "all" ? undefined : selectedLaw,
+      propositionId:
+        selectedProposition === "all" ? undefined : selectedProposition,
       page: currentPage,
     }),
     supabase
-      .from("laws")
+      .from("propositions")
       .select("id, title")
-      .order("title", { ascending: true })
-      .limit(LAW_FILTER_LIMIT),
+      .order("presentation_date", { ascending: false })
+      .limit(PROPOSITION_FILTER_LIMIT),
   ]);
 
-  const lawOptions = lawOptionsResult.data ?? [];
+  const propositionOptions = propositionOptionsResult.data ?? [];
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / pageSize));
   const hasPrevious = currentPage > 1;
   const hasNext = currentPage < totalPages;
@@ -75,11 +80,11 @@ export default async function ForumPage({ searchParams }: PageProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              Converse sobre leis e prioridades locais
+              Converse sobre proposições e prioridades locais
             </h1>
             <p className="text-sm text-muted-foreground">
-              Crie tópicos, conte como cada lei afeta sua realidade e ajude a
-              priorizar ações.
+              Crie tópicos, conte como cada proposta impacta sua realidade e
+              ajude a priorizar ações.
             </p>
           </div>
           <Button asChild>
@@ -90,8 +95,10 @@ export default async function ForumPage({ searchParams }: PageProps) {
 
       <ForumTopicFilters
         initialSearch={search}
-        initialLawId={selectedLaw !== "all" ? selectedLaw : null}
-        lawOptions={lawOptions}
+        initialPropositionId={
+          selectedProposition !== "all" ? selectedProposition : null
+        }
+        propositionOptions={propositionOptions}
         totalCount={count ?? topics.length}
       />
 
@@ -105,7 +112,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                 ? buildPageLink({
                     page: currentPage - 1,
                     search: search || undefined,
-                    lawId: selectedLaw,
+                    propositionId: selectedProposition,
                   })
                 : "/forum"
             }
@@ -125,7 +132,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                 ? buildPageLink({
                     page: currentPage + 1,
                     search: search || undefined,
-                    lawId: selectedLaw,
+                    propositionId: selectedProposition,
                   })
                 : "/forum"
             }

@@ -3,25 +3,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type LawOption = {
+type PropositionOption = {
   id: string;
   title: string;
 };
 
 type ForumTopicFiltersProps = {
   initialSearch?: string;
-  initialLawId?: string | null;
-  lawOptions: LawOption[];
+  initialPropositionId?: string | null;
+  propositionOptions: PropositionOption[];
   totalCount: number;
 };
 
 export function ForumTopicFilters({
   initialSearch,
-  initialLawId,
-  lawOptions,
+  initialPropositionId,
+  propositionOptions,
   totalCount,
 }: ForumTopicFiltersProps) {
-  const selectedLaw = initialLawId ?? "all";
+  const selectedProposition = initialPropositionId ?? "all";
 
   return (
     <section className="rounded-xl border bg-card p-5 shadow-sm">
@@ -49,17 +49,17 @@ export function ForumTopicFilters({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="lawId">Relacionar a uma lei</Label>
+          <Label htmlFor="propositionId">Relacionar a uma proposição</Label>
           <select
-            id="lawId"
-            name="lawId"
-            defaultValue={selectedLaw}
+            id="propositionId"
+            name="propositionId"
+            defaultValue={selectedProposition}
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <option value="all">Qualquer lei</option>
-            {lawOptions.map((law) => (
-              <option key={law.id} value={law.id}>
-                {law.title}
+            <option value="all">Qualquer proposição</option>
+            {propositionOptions.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
               </option>
             ))}
           </select>

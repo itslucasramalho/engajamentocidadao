@@ -38,53 +38,34 @@ export const STATE_FILTER_OPTIONS: SelectOption[] = [
   ...BRAZIL_STATE_OPTIONS,
 ];
 
-export const LAW_STATUS_OPTIONS: SelectOption[] = [
-  { value: "all", label: "Todos os status" },
-  { value: "draft", label: "Rascunho" },
-  { value: "discussion", label: "Em discussão" },
-  { value: "approved", label: "Aprovado" },
-  { value: "rejected", label: "Rejeitado" },
+export const PROPOSITION_TYPE_OPTIONS: SelectOption[] = [
+  { value: "all", label: "Todos os tipos" },
+  { value: "PL", label: "Projeto de Lei (PL)" },
+  { value: "PEC", label: "Emenda Constitucional (PEC)" },
+  { value: "MP", label: "Medida Provisória (MP)" },
+  { value: "PLP", label: "Lei Complementar (PLP)" },
 ];
 
-export const LAW_CATEGORY_OPTIONS: SelectOption[] = [
-  { value: "all", label: "Todas as categorias" },
-  { value: "health", label: "Saúde" },
-  { value: "education", label: "Educação" },
-  { value: "security", label: "Segurança" },
-  { value: "environment", label: "Meio Ambiente" },
-  { value: "economy", label: "Economia" },
-  { value: "social", label: "Assistência Social" },
-  { value: "infrastructure", label: "Infraestrutura" },
-  { value: "technology", label: "Tecnologia" },
-];
-
-export type LawFilters = {
+export type PropositionFilters = {
   search: string;
-  state: string;
-  category: string;
-  status: string;
+  type: string;
 };
 
-export const DEFAULT_LAW_FILTERS: LawFilters = {
+export const DEFAULT_PROPOSITION_FILTERS: PropositionFilters = {
   search: "",
-  state: "all",
-  category: "all",
-  status: "all",
+  type: "all",
 };
 
-export const parseLawFilters = (params: URLSearchParams): LawFilters => ({
-  search: params.get("search") ?? DEFAULT_LAW_FILTERS.search,
-  state: params.get("state") ?? DEFAULT_LAW_FILTERS.state,
-  category: params.get("category") ?? DEFAULT_LAW_FILTERS.category,
-  status: params.get("status") ?? DEFAULT_LAW_FILTERS.status,
+export const parsePropositionFilters = (
+  params: URLSearchParams,
+): PropositionFilters => ({
+  search: params.get("search") ?? DEFAULT_PROPOSITION_FILTERS.search,
+  type: params.get("type") ?? DEFAULT_PROPOSITION_FILTERS.type,
 });
 
 export const getStateLabel = (value?: string) =>
   BRAZIL_STATE_OPTIONS.find((state) => state.value === value)?.label ?? value;
 
-export const getCategoryLabel = (value?: string) =>
-  LAW_CATEGORY_OPTIONS.find((category) => category.value === value)?.label ??
+export const getPropositionTypeLabel = (value?: string) =>
+  PROPOSITION_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
   value;
-
-export const getStatusLabel = (value?: string) =>
-  LAW_STATUS_OPTIONS.find((status) => status.value === value)?.label ?? value;

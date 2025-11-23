@@ -12,7 +12,7 @@ type SentimentStats = {
 };
 
 type Props = {
-  lawId: string;
+  propositionId: string;
   summary: {
     summary_text: string | null;
     updated_at: string | null;
@@ -24,7 +24,7 @@ type Props = {
 };
 
 export function CommentSummaryCard({
-  lawId,
+  propositionId,
   summary,
   totalComments,
   isAdmin,
@@ -40,7 +40,7 @@ export function CommentSummaryCard({
       const response = await fetch("/api/ai/summarize-comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lawId }),
+        body: JSON.stringify({ propositionId }),
       });
 
       if (!response.ok) {

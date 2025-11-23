@@ -19,7 +19,7 @@ type StanceValue = "for" | "against" | "neutral";
 type Counts = Record<StanceValue, number>;
 
 type Props = {
-  lawId: string;
+  propositionId: string;
   userId?: string | null;
   currentStance: StanceValue | null;
   counts: Counts;
@@ -58,7 +58,7 @@ const STANCE_LABELS: Record<StanceValue, string> = {
 };
 
 export function StancePoll({
-  lawId,
+  propositionId,
   userId,
   currentStance,
   counts,
@@ -84,14 +84,19 @@ export function StancePoll({
         await supabase
           .from("stances")
           .delete()
-          .eq("law_id", lawId)
+          .eq("proposition_id", propositionId)
           .eq("user_id", userId);
       } else {
-        await supabase.from("stances").upsert({
-          law_id: lawId,
-          user_id: userId,
-          stance: value,
-        });
+        await supabase
+          .from("stances")
+          .upsert(
+            {
+              proposition_id: propositionId,
+              user_id: userId,
+              stance: value,
+            },
+            { onConflict: "proposition_id,user_id" },
+          );
       }
 
       router.refresh();
