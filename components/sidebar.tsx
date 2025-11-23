@@ -4,13 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn, canManageLaws, type UserRole } from "@/lib/utils";
 import { LogoutButton } from "@/components/logout-button";
-import {
-  Megaphone,
-  MessageSquare,
-  Scale,
-  ShieldPlus,
-  Sparkles,
-} from "lucide-react";
+import { Megaphone, Scale, ShieldPlus, Sparkles } from "lucide-react";
 
 export type SidebarProfile = {
   id: string;
@@ -22,7 +16,6 @@ export type SidebarProfile = {
 const NAV_LINKS = [
   { href: "/", label: "Projetos de Lei", icon: Scale },
   { href: "/forum", label: "Fórum cidadão", icon: Megaphone },
-  { href: "/activity", label: "Minhas contribuições", icon: MessageSquare },
 ];
 
 type SidebarProps = {

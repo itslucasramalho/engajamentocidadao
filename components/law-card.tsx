@@ -9,7 +9,6 @@ const STATUS_VARIANTS: Record<
   { variant: "default" | "secondary" | "outline" | "destructive" }
 > = {
   draft: { variant: "outline" },
-  discussion: { variant: "secondary" },
   approved: { variant: "default" },
   rejected: { variant: "destructive" },
 };
@@ -70,13 +69,6 @@ export function LawCard({ law }: { law: LawCardData }) {
           {law.stancesCount} respostas na enquete
         </span>
         <div className="ml-auto flex items-center gap-3 text-sm font-medium">
-          <Link
-            href={`/forum?lawId=${law.id}`}
-            className="inline-flex items-center gap-1 text-primary hover:underline"
-          >
-            Discussões
-            <ArrowRight className="h-4 w-4" />
-          </Link>
           <Link
             href={`/${law.id}`}
             className="inline-flex items-center gap-1 text-primary hover:underline"

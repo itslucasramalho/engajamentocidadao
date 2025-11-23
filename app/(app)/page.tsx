@@ -51,18 +51,7 @@ export default async function LawsPage({ searchParams }: PageProps) {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const userState = user?.user_metadata?.state as string | undefined;
-  const shouldApplyUserState =
-    !("state" in resolvedSearchParams) &&
-    userState &&
-    (filters.state === "all" || !filters.state);
-  const appliedFilters: LawFiltersType = shouldApplyUserState
-    ? { ...filters, state: userState }
-    : filters;
+  const appliedFilters: LawFiltersType = filters;
 
   let query = supabase
     .from("laws")
@@ -71,7 +60,7 @@ export default async function LawsPage({ searchParams }: PageProps) {
         id,
         title,
         number,
-        status,
+        status, 
         state,
         category,
         ai_summary,
