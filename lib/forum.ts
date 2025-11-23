@@ -3,8 +3,8 @@ import type { Database, Tables } from "@/types/database.types";
 
 type TypedClient = SupabaseClient<Database>;
 
-type ProfileRow = Pick<Tables<"profiles">["Row"], "id" | "display_name" | "role">;
-type LawRow = Pick<Tables<"laws">["Row"], "id" | "title" | "number" | "status">;
+type ProfileRow = Pick<Tables<"profiles">, "id" | "display_name" | "role">;
+type LawRow = Pick<Tables<"laws">, "id" | "title" | "number" | "status">;
 
 const normalizeRelation = <T>(relation?: T | T[] | null): T | null => {
   if (!relation) return null;
