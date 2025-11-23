@@ -125,7 +125,7 @@ This project mantém o catálogo atualizado baixando proposições diretamente d
 
 ## Resumos automáticos com IA
 
-- Sempre que uma proposição é aberta, o frontend chama `POST /api/propositions/[id]/ensure-summary`. Se não houver resumo salvo, o endpoint gera o texto via OpenAI, salva em `propositions.ai_summary` e devolve o resultado em tempo real.
+- Sempre que uma proposição é aberta, o frontend chama `POST /api/propositions/[id]/ensure-summary` enviando `{ "id": "<propositionId>" }` no corpo. Se não houver resumo salvo, o endpoint gera o texto via OpenAI, salva em `propositions.ai_summary` e devolve o resultado em tempo real.
 - O mesmo recurso evita chamadas concorrentes para a mesma proposição e garante que usuários futuros reaproveitem o resumo gerado anteriormente, dispensando qualquer cron job específico para IA.
 - Admins continuam podendo forçar uma atualização manual via `POST /api/ai/summarize-law` (com autenticação) quando quiserem revisar o conteúdo.
 

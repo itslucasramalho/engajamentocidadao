@@ -51,7 +51,9 @@ export function LawSummary({
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            ...(force ? { body: JSON.stringify({ propositionId }) } : {}),
+            body: JSON.stringify(
+              force ? { propositionId } : { id: propositionId }
+            ),
           }
         );
         const payload = await response.json().catch(() => ({}));

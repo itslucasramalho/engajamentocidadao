@@ -1,24 +1,20 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ensurePropositionSummary } from "@/lib/proposition-summary";
 
 export const runtime = "nodejs";
 
-type RouteContext = {
-  params: { id?: string };
-};
+export async function POST(request: NextRequest) {
+  const { id } = await request.json();
 
-export async function POST(_request: Request, context: RouteContext) {
-  const propositionId = context.params?.id;
-
-  if (!propositionId) {
+  if (!id) {
     return NextResponse.json(
       { error: "ID da proposição é obrigatório." },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   try {
-    const result = await ensurePropositionSummary(propositionId);
+    const result = await ensurePropositionSummary(id);
 
     if (result.status === "no_source") {
       return NextResponse.json(
@@ -29,7 +25,7 @@ export async function POST(_request: Request, context: RouteContext) {
           message:
             "Ainda não há dados suficientes para gerar o resumo desta proposição.",
         },
-        { status: 202 },
+        { status: 202 }
       );
     }
 
@@ -39,7 +35,7 @@ export async function POST(_request: Request, context: RouteContext) {
         summary: result.summary,
         updatedAt: result.updatedAt,
       },
-      { status: result.status === "generated" ? 201 : 200 },
+      { status: result.status === "generated" ? 201 : 200 }
     );
   } catch (error) {
     const message =
@@ -48,16 +44,15 @@ export async function POST(_request: Request, context: RouteContext) {
     if (message.includes("não encontrada")) {
       return NextResponse.json(
         { error: "Proposição não encontrada." },
-        { status: 404 },
+        { status: 404 }
       );
     }
 
     console.error("[ensure-summary] Falha ao gerar resumo", {
-      propositionId,
+      id,
       error,
     });
 
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-
