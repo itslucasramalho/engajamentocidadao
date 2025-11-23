@@ -87,20 +87,24 @@ export function StancePoll({
           .eq("proposition_id", propositionId)
           .eq("user_id", userId);
       } else {
-        await supabase
-          .from("stances")
-          .upsert(
-            {
-              proposition_id: propositionId,
-              user_id: userId,
-              stance: value,
-            },
-            { onConflict: "proposition_id,user_id" },
-          );
+        const { error } = await supabase.from("stances").upsert(
+          {
+            proposition_id: propositionId,
+            user_id: userId,
+            stance: value,
+          },
+          { onConflict: "proposition_id,user_id" }
+        );
+
+        if (error) {
+          console.error("[stance-poll] Error registering vote", error);
+          throw error;
+        }
       }
 
       router.refresh();
     } catch {
+      console.error("[stance-poll] Error registering vote");
       setError("Não foi possível registrar seu voto.");
     } finally {
       setPending(null);
@@ -138,7 +142,9 @@ export function StancePoll({
               key={option.value}
               type="button"
               variant={isActive ? option.value : "outline"}
-              className={`w-full justify-between py-6 group ${!isActive ? theme.hoverBtn : ""}`}
+              className={`w-full justify-between py-6 group ${
+                !isActive ? theme.hoverBtn : ""
+              }`}
               disabled={pending !== null && pending !== option.value}
               onClick={() => handleVote(option.value)}
             >
@@ -189,4 +195,3 @@ export function StancePoll({
     </section>
   );
 }
-
