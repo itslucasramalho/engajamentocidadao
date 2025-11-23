@@ -4,57 +4,59 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
+    /* Identidade Brasil: off-white, verde, amarelo e azul de apoio */
+    --background: 48 45% 97%;
+    --foreground: 222 24% 12%;
+    --card: 48 45% 99%;
+    --card-foreground: 222 24% 12%;
+    --popover: 48 45% 99%;
+    --popover-foreground: 222 24% 12%;
+    --primary: 142 65% 32%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
+    --secondary: 45 92% 52%;
+    --secondary-foreground: 24 95% 12%;
+    --muted: 48 30% 93%;
+    --muted-foreground: 222 10% 40%;
+    --accent: 219 80% 45%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 354 73% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 48 25% 85%;
+    --input: 48 25% 85%;
+    --ring: 142 65% 32%;
+    --chart-1: 142 65% 32%;
+    --chart-2: 45 92% 52%;
+    --chart-3: 219 80% 45%;
+    --chart-4: 32 88% 50%;
+    --chart-5: 12 82% 55%;
     --radius: 0.5rem;
   }
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    /* Dark com contraste mantendo o tema Brasil */
+    --background: 220 32% 10%;
+    --foreground: 48 40% 96%;
+    --card: 220 32% 12%;
+    --card-foreground: 48 40% 96%;
+    --popover: 220 32% 12%;
+    --popover-foreground: 48 40% 96%;
+    --primary: 142 55% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 92% 60%;
+    --secondary-foreground: 24 95% 12%;
+    --muted: 220 22% 20%;
+    --muted-foreground: 48 25% 75%;
+    --accent: 219 80% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 354 73% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 22% 22%;
+    --input: 220 22% 22%;
+    --ring: 142 55% 45%;
+    --chart-1: 142 65% 42%;
+    --chart-2: 45 92% 60%;
+    --chart-3: 219 80% 58%;
+    --chart-4: 32 88% 58%;
+    --chart-5: 12 82% 60%;
   }
 }
 

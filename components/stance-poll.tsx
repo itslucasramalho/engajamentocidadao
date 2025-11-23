@@ -4,7 +4,15 @@ import { useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Minus, ThumbsDown, ThumbsUp } from "lucide-react";
+import { PercentageBar } from "@/components/ui/percentage-bar";
+import { STANCE_STYLES, StanceIcon } from "@/components/ui/stance-icon";
+import {
+  CheckCircle2,
+  Loader2,
+  Minus,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
 
 type StanceValue = "for" | "against" | "neutral";
 
@@ -42,6 +50,12 @@ const OPTIONS: {
     icon: ThumbsDown,
   },
 ];
+
+const STANCE_LABELS: Record<StanceValue, string> = {
+  for: "Favoráveis",
+  against: "Contrários",
+  neutral: "Neutros",
+};
 
 export function StancePoll({
   lawId,
@@ -111,21 +125,24 @@ export function StancePoll({
         {OPTIONS.map((option) => {
           const Icon = option.icon;
           const isSelected = currentStance === option.value;
+          const isLoading = pending === option.value;
+          const isActive = isSelected;
+          const theme = STANCE_STYLES[option.value];
           return (
             <Button
               key={option.value}
               type="button"
-              variant={isSelected ? "default" : "outline"}
-              className="w-full justify-between"
+              variant={isActive ? option.value : "outline"}
+              className={`w-full justify-between py-6 group ${!isActive ? theme.hoverBtn : ""}`}
               disabled={pending !== null && pending !== option.value}
               onClick={() => handleVote(option.value)}
             >
               <div className="flex items-center gap-3 text-left">
-                <div
-                  className={`rounded-full p-2 ${isSelected ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </div>
+                <StanceIcon
+                  variant={option.value}
+                  active={isActive}
+                  icon={Icon}
+                />
                 <div>
                   <p className="text-sm font-semibold">{option.label}</p>
                   <p className="text-xs text-muted-foreground">
@@ -134,7 +151,11 @@ export function StancePoll({
                 </div>
               </div>
               <span className="text-sm font-semibold">
-                {counts[option.value]}
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  counts[option.value]
+                )}
               </span>
             </Button>
           );
@@ -143,28 +164,18 @@ export function StancePoll({
 
       <div className="space-y-2">
         {(["for", "neutral", "against"] as StanceValue[]).map((value) => {
+          const theme = STANCE_STYLES[value];
           const percentage = totalVotes
             ? Math.round((counts[value] / totalVotes) * 100)
             : 0;
-          const label =
-            value === "for"
-              ? "Favoráveis"
-              : value === "against"
-                ? "Contrários"
-                : "Neutros";
+          const label = STANCE_LABELS[value];
           return (
-            <div key={value}>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{label}</span>
-                <span>{percentage}%</span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-muted">
-                <div
-                  className="h-2 rounded-full bg-primary transition-all"
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
-            </div>
+            <PercentageBar
+              key={value}
+              label={label}
+              percentage={percentage}
+              barClass={theme.bar}
+            />
           );
         })}
       </div>
