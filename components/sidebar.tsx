@@ -35,7 +35,7 @@ export function AppSidebar({ profile }: SidebarProps) {
   }
 
   return (
-    <aside className="hidden min-h-screen w-64 flex-col justify-between border-r bg-muted/20 p-6 md:flex lg:w-72">
+    <aside className="hidden w-64 flex-shrink-0 flex-col justify-between border-r bg-muted/20 p-6 md:sticky md:top-0 md:flex md:h-screen lg:w-72">
       <div className="space-y-8">
         <div className="space-y-1">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
