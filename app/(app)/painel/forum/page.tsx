@@ -1,9 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ForumTopicFilters } from "@/components/forum/forum-topic-filters";
 import { ForumTopicList } from "@/components/forum/forum-topic-list";
 import { listForumTopics } from "@/lib/forum";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Fórum cidadão | Engajamento Cidadão",
+  description:
+    "Busque tópicos, acompanhe discussões locais e compartilhe experiências para influenciar políticas públicas.",
+  keywords: [
+    "fórum cidadão",
+    "debate público",
+    "participação social",
+    "prioridades locais",
+    "discussões comunitárias",
+  ],
+  openGraph: {
+    title: "Fórum cidadão | Engajamento Cidadão",
+    description:
+      "Crie tópicos, filtre conversas por tema e construa soluções coletivas com moderação ativa.",
+    url: "/painel/forum",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fórum cidadão | Engajamento Cidadão",
+    description:
+      "Compartilhe evidências, relatos e propostas para fortalecer decisões com participação social.",
+  },
+};
 
 type PageProps = {
   searchParams?: Promise<
@@ -25,7 +52,7 @@ const buildPageLink = ({ page, search }: { page: number; search?: string }) => {
   if (search) query.set("search", search);
   if (page > 1) query.set("page", page.toString());
   const qs = query.toString();
-  return qs ? `/forum?${qs}` : "/forum";
+  return qs ? `/painel/forum?${qs}` : "/painel/forum";
 };
 
 export default async function ForumPage({ searchParams }: PageProps) {
@@ -61,7 +88,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
             </p>
           </div>
           <Button asChild>
-            <Link href="/forum/new">Novo tópico</Link>
+            <Link href="/painel/forum/new">Novo tópico</Link>
           </Button>
         </div>
       </header>
@@ -82,7 +109,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                     page: currentPage - 1,
                     search: search || undefined,
                   })
-                : "/forum"
+                : "/painel/forum"
             }
             className={
               hasPrevious ? "text-primary hover:underline" : "opacity-50"
@@ -101,7 +128,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                     page: currentPage + 1,
                     search: search || undefined,
                   })
-                : "/forum"
+                : "/painel/forum"
             }
             className={hasNext ? "text-primary hover:underline" : "opacity-50"}
             aria-disabled={!hasNext}

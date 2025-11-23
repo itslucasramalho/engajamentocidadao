@@ -1,5 +1,31 @@
+import type { Metadata } from "next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  title: "Erro de autenticação | Engajamento Cidadão",
+  description:
+    "Algo saiu do esperado durante o login. Revise o código de erro e tente novamente.",
+  keywords: [
+    "erro de login",
+    "falha de autenticação",
+    "engajamento cidadão",
+    "suporte de acesso",
+  ],
+  openGraph: {
+    title: "Erro de autenticação | Engajamento Cidadão",
+    description:
+      "Mensagem detalhada para identificar e corrigir problemas de login.",
+    url: "/auth/error",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Erro de autenticação | Engajamento Cidadão",
+    description:
+      "Consulte o código retornado e faça uma nova tentativa de login.",
+  },
+};
 
 async function ErrorContent({
   searchParams,

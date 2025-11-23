@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
@@ -23,6 +24,75 @@ type LawDetailPageProps = {
 };
 
 type PropositionDetail = Awaited<ReturnType<typeof getPropositionById>>;
+
+const DEFAULT_PROPOSITION_DESCRIPTION =
+  "Leia o resumo assistido por IA, indicadores de engajamento e comentários qualificados sobre cada proposição.";
+
+const summarizeProposition = (proposition?: PropositionDetail | null) => {
+  const source = proposition?.ai_summary ?? proposition?.title ?? null;
+  if (!source) {
+    return DEFAULT_PROPOSITION_DESCRIPTION;
+  }
+  const normalized = source.replace(/\s+/g, " ").trim();
+  if (!normalized) {
+    return DEFAULT_PROPOSITION_DESCRIPTION;
+  }
+  return normalized.length > 160
+    ? `${normalized.slice(0, 157)}...`
+    : normalized;
+};
+
+export async function generateMetadata({
+  params,
+}: LawDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const proposition = await getPropositionById(id).catch(() => null);
+
+  if (!proposition) {
+    return {
+      title: "Proposição não encontrada | Engajamento Cidadão",
+      description: DEFAULT_PROPOSITION_DESCRIPTION,
+      keywords: ["proposição", "projeto de lei", "engajamento cidadão"],
+      openGraph: {
+        title: "Proposição não encontrada | Engajamento Cidadão",
+        description: DEFAULT_PROPOSITION_DESCRIPTION,
+        url: `/painel/${id}`,
+        type: "article",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Proposição não encontrada | Engajamento Cidadão",
+        description: DEFAULT_PROPOSITION_DESCRIPTION,
+      },
+    };
+  }
+
+  const description = summarizeProposition(proposition);
+  const keywords = [
+    "proposição",
+    "projeto de lei",
+    proposition.type ?? undefined,
+    proposition.theme ?? undefined,
+    proposition.author ?? undefined,
+  ].filter(Boolean) as string[];
+
+  return {
+    title: `${proposition.title} | Engajamento Cidadão`,
+    description,
+    keywords,
+    openGraph: {
+      title: `${proposition.title} | Engajamento Cidadão`,
+      description,
+      url: `/painel/${proposition.id}`,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${proposition.title} | Engajamento Cidadão`,
+      description,
+    },
+  };
+}
 
 // type CommentRow = {
 //   id: string;
@@ -186,7 +256,9 @@ export default async function LawDetailPage({
       params.set("commentsPage", page.toString());
     }
     const query = params.toString();
-    return query ? `/${proposition.id}?${query}` : `/${proposition.id}`;
+    return query
+      ? `/painel/${proposition.id}?${query}`
+      : `/painel/${proposition.id}`;
   };
 
   const metadata = [
@@ -223,7 +295,7 @@ export default async function LawDetailPage({
       <PropositionEngagementTracker propositionId={proposition.id} />
 
       <Link
-        href="/"
+        href="/painel"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />

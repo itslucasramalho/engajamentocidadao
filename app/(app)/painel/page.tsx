@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LawCard, type LawCardData } from "@/components/law-card";
 import { LawFilters } from "@/components/law-filters";
 import { HotTopicsStrip } from "@/components/hot-topics-strip";
@@ -7,6 +8,33 @@ import {
 } from "@/lib/filters";
 import { listRecentPropositions } from "@/lib/propositions";
 import { listHotTopics, type HotTopic } from "@/lib/propositions/highlights";
+
+export const metadata: Metadata = {
+  title: "Painel de proposições | Engajamento Cidadão",
+  description:
+    "Acompanhe proposições recentes, aplique filtros inteligentes e descubra quais projetos estão em alta para comentar e votar.",
+  keywords: [
+    "painel legislativo",
+    "proposições recentes",
+    "monitoramento de leis",
+    "comentários cidadãos",
+    "votação de proposições",
+    "engajamento público",
+  ],
+  openGraph: {
+    title: "Painel de proposições | Engajamento Cidadão",
+    description:
+      "Use filtros temáticos, veja tópicos em alta e participe das discussões sobre cada projeto de lei.",
+    url: "/painel",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Painel de proposições | Engajamento Cidadão",
+    description:
+      "Descubra o que a Câmara discutiu na semana e registre sua opinião em cada pauta.",
+  },
+};
 
 type PageProps = {
   searchParams?: Promise<

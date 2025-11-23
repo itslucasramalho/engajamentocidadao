@@ -24,7 +24,7 @@ export function ForumTopicFilters({
           </p>
         </div>
         <Button asChild variant="ghost" size="sm">
-          <Link href="/forum">Limpar filtros</Link>
+          <Link href="/painel/forum">Limpar filtros</Link>
         </Button>
       </div>
       <form className="mt-4 space-y-4" method="get">

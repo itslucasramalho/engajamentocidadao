@@ -42,7 +42,7 @@ export function LawCard({ law }: { law: LawCardData }) {
 
   return (
     <Link
-      href={`/${law.id}`}
+      href={`/painel/${law.id}`}
       className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
       aria-label={`Ver detalhes da proposição ${law.title}`}
     >

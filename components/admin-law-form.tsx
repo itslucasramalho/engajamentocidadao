@@ -223,7 +223,7 @@ export function AdminLawForm() {
                           {item.title}
                         </p>
                         <a
-                          href={`/${item.id}`}
+                          href={`/painel/${item.id}`}
                           className="text-xs text-primary underline-offset-2 hover:underline"
                         >
                           Abrir página pública
