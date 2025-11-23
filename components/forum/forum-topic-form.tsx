@@ -56,7 +56,7 @@ export function ForumTopicForm() {
 
     setTitle("");
     setContent("");
-    router.push(`/forum/${data?.id}`);
+    router.push(`/painel/forum/${data?.id}`);
   };
 
   return (

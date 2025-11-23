@@ -1,8 +1,34 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminLawForm } from "@/components/admin-law-form";
 import { createClient } from "@/lib/supabase/server";
 import { canManageLaws } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Administrar proposições | Engajamento Cidadão",
+  description:
+    "Monitore importações automáticas da Câmara, revise dados e cadastre novas proposições dentro do painel administrativo.",
+  keywords: [
+    "administração do painel",
+    "proposições da câmara",
+    "gestão de leis",
+    "importação de dados legislativos",
+  ],
+  openGraph: {
+    title: "Administrar proposições | Engajamento Cidadão",
+    description:
+      "Conferir registros importados e cadastrar novas proposições para manter o painel atualizado.",
+    url: "/painel/admin/laws/new",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Administrar proposições | Engajamento Cidadão",
+    description:
+      "Interface segura para revisar e criar proposições monitoradas no painel.",
+  },
+};
 
 export default async function AdminNewLawPage() {
   const supabase = await createClient();
@@ -21,7 +47,7 @@ export default async function AdminNewLawPage() {
     .maybeSingle();
 
   if (!canManageLaws(profile?.role)) {
-    redirect("/");
+    redirect("/painel");
   }
 
   return (
@@ -40,7 +66,7 @@ export default async function AdminNewLawPage() {
             sincronização.
           </p>
         </div>
-        <Link href="/" className="text-sm text-primary hover:underline">
+        <Link href="/painel" className="text-sm text-primary hover:underline">
           &larr; Voltar para o app
         </Link>
       </div>

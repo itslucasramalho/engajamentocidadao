@@ -14,8 +14,8 @@ export type SidebarProfile = {
 };
 
 const NAV_LINKS = [
-  { href: "/", label: "Projetos de Lei", icon: Scale },
-  { href: "/forum", label: "Fórum cidadão", icon: Megaphone },
+  { href: "/painel", label: "Projetos de Lei", icon: Scale },
+  { href: "/painel/forum", label: "Fórum cidadão", icon: Megaphone },
 ];
 
 type SidebarProps = {
@@ -28,7 +28,7 @@ export function AppSidebar({ profile }: SidebarProps) {
 
   if (profile && canManageLaws(profile.role)) {
     links.push({
-      href: "/admin/laws/new",
+      href: "/painel/admin/laws/new",
       label: "Cadastrar lei",
       icon: ShieldPlus,
     });
@@ -51,8 +51,7 @@ export function AppSidebar({ profile }: SidebarProps) {
         <nav className="space-y-1">
           {links.map((link) => {
             const Icon = link.icon;
-            const isActive =
-              pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const isActive = isLinkActive(pathname, link.href);
 
             return (
               <Link
@@ -87,4 +86,15 @@ export function AppSidebar({ profile }: SidebarProps) {
       </div>
     </aside>
   );
+}
+
+function isLinkActive(pathname: string, href: string) {
+  if (href === "/painel") {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments[0] !== "painel") return false;
+    const subSection = segments[1];
+    return !subSection || !["forum", "admin"].includes(subSection);
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
