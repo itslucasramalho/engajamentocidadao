@@ -345,7 +345,7 @@ async function fetchPropositionDetail(
     author_party: authorParty,
     author_state: authorState,
     theme: detail.descricaoTipo ?? null,
-    source_url: detail.uri ?? null,
+    source_url: detail.urlInteiroTeor ?? null,
     full_text_url: detail.urlInteiroTeor ?? null,
     tramitacao_url: status?.url ?? null,
   };
