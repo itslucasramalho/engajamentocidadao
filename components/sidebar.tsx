@@ -2,19 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn, canManageLaws, type UserRole } from "@/lib/utils";
 import { LogoutButton } from "@/components/logout-button";
-import { MessageSquare, Scale, ShieldPlus, Sparkles } from "lucide-react";
+import {
+  Megaphone,
+  MessageSquare,
+  Scale,
+  ShieldPlus,
+  Sparkles,
+} from "lucide-react";
 
 export type SidebarProfile = {
   id: string;
   display_name: string | null;
   state: string | null;
-  is_admin: boolean;
+  role: UserRole;
 };
 
 const NAV_LINKS = [
   { href: "/", label: "Projetos de Lei", icon: Scale },
+  { href: "/forum", label: "Fórum cidadão", icon: Megaphone },
   { href: "/activity", label: "Minhas contribuições", icon: MessageSquare },
 ];
 
@@ -26,7 +33,7 @@ export function AppSidebar({ profile }: SidebarProps) {
   const pathname = usePathname();
   const links = [...NAV_LINKS];
 
-  if (profile?.is_admin) {
+  if (profile && canManageLaws(profile.role)) {
     links.push({
       href: "/admin/laws/new",
       label: "Cadastrar lei",

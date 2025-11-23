@@ -69,13 +69,22 @@ export function LawCard({ law }: { law: LawCardData }) {
           <ThumbsUp className="h-4 w-4" />
           {law.stancesCount} respostas na enquete
         </span>
-        <Link
-          href={`/${law.id}`}
-          className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-        >
-          Ver detalhes
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="ml-auto flex items-center gap-3 text-sm font-medium">
+          <Link
+            href={`/forum?lawId=${law.id}`}
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            Discussões
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href={`/${law.id}`}
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            Ver detalhes
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </Card>
   );

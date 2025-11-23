@@ -10,7 +10,7 @@ create table if not exists public.profiles (
   cpf text not null unique,
   state text,
   display_name text,
-  is_admin boolean not null default false,
+  role text not null default 'citizen' check (role in ('citizen','admin','verified')),
   created_at timestamptz not null default timezone('utc', now())
 );
 
@@ -24,21 +24,28 @@ declare
   cpf_value text;
   state_value text;
   display_name_value text;
+  role_value text;
 begin
   cpf_value := coalesce(new.raw_user_meta_data->>'cpf', '');
   state_value := new.raw_user_meta_data->>'state';
   display_name_value := new.raw_user_meta_data->>'display_name';
+  role_value := coalesce(new.raw_user_meta_data->>'role', 'citizen');
+
+  if role_value not in ('citizen','admin','verified') then
+    role_value := 'citizen';
+  end if;
 
   if cpf_value = '' then
     raise exception 'CPF é obrigatório para concluir o cadastro.';
   end if;
 
-  insert into public.profiles (id, cpf, state, display_name)
-  values (new.id, cpf_value, state_value, display_name_value)
+  insert into public.profiles (id, cpf, state, display_name, role)
+  values (new.id, cpf_value, state_value, display_name_value, role_value)
   on conflict (id) do update
     set cpf = excluded.cpf,
         state = excluded.state,
-        display_name = excluded.display_name;
+        display_name = excluded.display_name,
+        role = excluded.role;
 
   return new;
 end;
@@ -56,7 +63,41 @@ set search_path = public
 as $$
   select coalesce(
     (
-      select is_admin
+      select role = 'admin'
+      from public.profiles
+      where id = auth.uid()
+    ),
+    false
+  );
+$$;
+
+create or replace function public.is_verified()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (
+      select role = 'verified'
+      from public.profiles
+      where id = auth.uid()
+    ),
+    false
+  );
+$$;
+
+create or replace function public.can_manage_laws()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (
+      select role in ('admin','verified')
       from public.profiles
       where id = auth.uid()
     ),
@@ -107,17 +148,17 @@ create table if not exists public.laws (
 
 alter table public.laws enable row level security;
 
-create policy "Authenticated users can read laws"
+create policy "Anyone can read laws"
   on public.laws
   for select
-  to authenticated
+  to public
   using (true);
 
-create policy "Only admins manage laws"
+create policy "Admins and verified users manage laws"
   on public.laws
   for all
-  using (is_admin())
-  with check (is_admin());
+  using (can_manage_laws())
+  with check (can_manage_laws());
 
 -- Comments --------------------------------------------------------------------
 create table if not exists public.comments (
@@ -208,4 +249,109 @@ create policy "Admins delete any stance"
   on public.stances
   for delete
   using (is_admin());
+
+-- Forum ------------------------------------------------------------------------
+create table if not exists public.forum_topics (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  law_id uuid references public.laws(id) on delete set null,
+  title text not null,
+  content text not null,
+  status text not null default 'open' check (status in ('open','locked','archived')),
+  is_pinned boolean not null default false,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists forum_topics_user_id_idx on public.forum_topics (user_id);
+create index if not exists forum_topics_law_id_idx on public.forum_topics (law_id);
+
+alter table public.forum_topics enable row level security;
+
+create policy "Anyone can read forum topics"
+  on public.forum_topics
+  for select
+  using (true);
+
+create policy "Authenticated users insert forum topics"
+  on public.forum_topics
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "Owners or admins update forum topics"
+  on public.forum_topics
+  for update
+  using (auth.uid() = user_id or is_admin())
+  with check (auth.uid() = user_id or is_admin());
+
+create policy "Owners or admins delete forum topics"
+  on public.forum_topics
+  for delete
+  using (auth.uid() = user_id or is_admin());
+
+create table if not exists public.forum_comments (
+  id uuid primary key default gen_random_uuid(),
+  topic_id uuid not null references public.forum_topics(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists forum_comments_topic_id_idx on public.forum_comments (topic_id);
+create index if not exists forum_comments_user_id_idx on public.forum_comments (user_id);
+
+alter table public.forum_comments enable row level security;
+
+create policy "Anyone can read forum comments"
+  on public.forum_comments
+  for select
+  using (true);
+
+create policy "Authenticated users insert forum comments"
+  on public.forum_comments
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "Owners or admins update forum comments"
+  on public.forum_comments
+  for update
+  using (auth.uid() = user_id or is_admin())
+  with check (auth.uid() = user_id or is_admin());
+
+create policy "Owners or admins delete forum comments"
+  on public.forum_comments
+  for delete
+  using (auth.uid() = user_id or is_admin());
+
+create table if not exists public.forum_comment_likes (
+  id uuid primary key default gen_random_uuid(),
+  comment_id uuid not null references public.forum_comments(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default timezone('utc', now()),
+  constraint forum_comment_likes_comment_user_unique unique (comment_id, user_id)
+);
+
+create index if not exists forum_comment_likes_comment_id_idx on public.forum_comment_likes (comment_id);
+create index if not exists forum_comment_likes_user_id_idx on public.forum_comment_likes (user_id);
+
+alter table public.forum_comment_likes enable row level security;
+
+create policy "Anyone can read comment likes"
+  on public.forum_comment_likes
+  for select
+  using (true);
+
+create policy "Authenticated users insert comment likes"
+  on public.forum_comment_likes
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "Owners or admins delete comment likes"
+  on public.forum_comment_likes
+  for delete
+  using (auth.uid() = user_id or is_admin());
 
