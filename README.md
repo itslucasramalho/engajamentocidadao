@@ -1,14 +1,15 @@
 <a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
+  <img alt="Engajamento Cidadão - Plataforma de participação legislativa" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
+  <h1 align="center">Engajamento Cidadão</h1>
 </a>
 
 <p align="center">
- The fastest way to build apps with Next.js and Supabase
+Plataforma aberta para acompanhar projetos de lei, gerar resumos com IA e estimular o debate público sobre o trabalho da Câmara dos Deputados.
 </p>
 
 <p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
+  <a href="#sobre-o-projeto"><strong>Sobre</strong></a> ·
+  <a href="#recursos-principais"><strong>Recursos</strong></a> ·
   <a href="#demo"><strong>Demo</strong></a> ·
   <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
   <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
@@ -17,21 +18,17 @@
 </p>
 <br/>
 
-## Features
+## Sobre o projeto
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+O Engajamento Cidadão nasceu em um hackathon com o objetivo de facilitar o monitoramento de proposições legislativas federais e criar um espaço simples para que cidadãs e cidadãos conversem sobre cada texto. A aplicação puxa os dados oficiais da Câmara dos Deputados, aplica resumos automáticos com IA diretamente no frontend e oferece ferramentas de engajamento (comentários, enquetes e rankings) para entender o sentimento da comunidade em tempo real.
+
+## Recursos principais
+
+- Catálogo sempre atualizado de proposições (PL, PEC, MP e PLP) sincronizado direto da API da Câmara dos Deputados.
+- Página detalhada com status, andamento, download do PDF oficial e painel de engajamento (comentários, votos e resumo coletivo).
+- Resumidor automático com OpenAI que evita chamadas duplicadas e salva o texto em `propositions.ai_summary`.
+- Dashboard e rotas administrativas protegidas por Supabase Auth para moderar conteúdo e acionar tarefas como sincronizar proposições ou refazer resumos.
+- Stack moderna baseada em Next.js (App Router), Supabase (auth, banco e realtime), Tailwind CSS e componentes shadcn/ui para acelerar contribuições.
 
 ## Demo
 
@@ -75,16 +72,17 @@ If you wish to just develop locally and not deploy to Vercel, [follow the steps 
 
 4. Rename `.env.example` to `.env.local` and update the following:
 
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+```env
+NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```
 
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+> [!NOTE]
+> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
+> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
+> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+
+Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
 
 5. You can now run the Next.js local development server:
 
