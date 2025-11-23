@@ -28,6 +28,7 @@ export type LawCardData = {
   commentsCount: number;
   stancesCount: number;
   state?: string | null;
+  highlightLabel?: string | null;
 };
 
 export function LawCard({ law }: { law: LawCardData }) {
@@ -44,6 +45,14 @@ export function LawCard({ law }: { law: LawCardData }) {
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant={statusMeta.variant}>{law.status}</Badge>
         <Badge variant="outline">{getPropositionTypeLabel(law.type)}</Badge>
+        {law.highlightLabel && (
+          <Badge
+            variant="default"
+            className="bg-primary text-primary-foreground"
+          >
+            {law.highlightLabel}
+          </Badge>
+        )}
         {law.state && <span>{getStateLabel(law.state)}</span>}
         <span className="ml-auto text-muted-foreground">
           Apresentado em {formattedPresentationDate}

@@ -1,10 +1,12 @@
 import { LawCard, type LawCardData } from "@/components/law-card";
 import { LawFilters } from "@/components/law-filters";
+import { HotTopicsStrip } from "@/components/hot-topics-strip";
 import {
   parsePropositionFilters,
   type PropositionFilters,
 } from "@/lib/filters";
 import { listRecentPropositions } from "@/lib/propositions";
+import { listHotTopics, type HotTopic } from "@/lib/propositions/highlights";
 
 type PageProps = {
   searchParams?: Promise<
@@ -36,23 +38,35 @@ export default async function LawsPage({ searchParams }: PageProps) {
     toURLSearchParams(resolvedSearchParams)
   );
 
-  const { data, count } = await listRecentPropositions(filters);
+  const [hotTopics, { data, count }] = await Promise.all([
+    listHotTopics().catch((error) => {
+      console.error("Failed to load hot topics", error);
+      return [] as HotTopic[];
+    }),
+    listRecentPropositions(filters),
+  ]);
 
-  const laws: LawCardData[] = data.map((law) => ({
-    id: law.id,
-    title: law.title,
-    type: law.type,
-    number: law.number ?? null,
-    year: law.year ?? null,
-    status: law.status,
-    status_situation: law.status_situation ?? null,
-    summary: law.ai_summary ?? null,
-    presentation_date: law.presentation_date,
-    author: law.author ?? null,
-    commentsCount: law.comments?.[0]?.count ?? 0,
-    stancesCount: law.stances?.[0]?.count ?? 0,
-    state: null,
-  }));
+  const hotTopicMap = new Map(hotTopics.map((topic) => [topic.id, topic]));
+
+  const laws: LawCardData[] = data.map((law) => {
+    const highlight = hotTopicMap.get(law.id);
+    return {
+      id: law.id,
+      title: law.title,
+      type: law.type,
+      number: law.number ?? null,
+      year: law.year ?? null,
+      status: law.status,
+      status_situation: law.status_situation ?? null,
+      summary: law.ai_summary ?? null,
+      presentation_date: law.presentation_date,
+      author: law.author ?? null,
+      commentsCount: law.comments?.[0]?.count ?? 0,
+      stancesCount: law.stances?.[0]?.count ?? 0,
+      state: null,
+      highlightLabel: highlight?.highlightLabel ?? null,
+    };
+  });
 
   return (
     <div className="space-y-8">
@@ -75,6 +89,8 @@ export default async function LawsPage({ searchParams }: PageProps) {
       </header>
 
       <LawFilters initialFilters={filters} />
+
+      <HotTopicsStrip topics={hotTopics} />
 
       <section className="space-y-4">
         {laws.length === 0 ? (

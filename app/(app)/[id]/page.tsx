@@ -11,6 +11,7 @@ import { StancePoll } from "@/components/stance-poll";
 import { getPropositionById } from "@/lib/propositions";
 import { isAdminRole, type UserRole } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
+import { PropositionEngagementTracker } from "@/components/proposition-engagement-tracker";
 
 type LawDetailPageProps = {
   params: Promise<{
@@ -219,6 +220,8 @@ export default async function LawDetailPage({
 
   return (
     <div className="space-y-8">
+      <PropositionEngagementTracker propositionId={proposition.id} />
+
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
