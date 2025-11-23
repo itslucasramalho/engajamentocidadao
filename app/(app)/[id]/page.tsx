@@ -29,7 +29,6 @@ type LawDetail = {
   state: string | null;
   category: string | null;
   origin: string | null;
-  content_text: string | null;
   source_url: string | null;
   file_path: string | null;
   ai_summary: string | null;
@@ -293,10 +292,10 @@ export default async function LawDetailPage({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">
-                  Texto do projeto
+                  Documento original
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Versão resumida do documento original.
+                  Clique para abrir a fonte oficial do projeto.
                 </p>
               </div>
               {data.source_url && (
@@ -308,22 +307,6 @@ export default async function LawDetailPage({
                 </Button>
               )}
             </div>
-            {data.content_text ? (
-              <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                {data.content_text}
-              </p>
-            ) : (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Ainda não há uma transcrição disponível para este projeto. Faça
-                o download do arquivo ou aguarde o processamento.
-              </p>
-            )}
-            {data.file_path && (
-              <p className="mt-4 text-xs text-muted-foreground">
-                Arquivo salvo em:{" "}
-                <span className="font-mono">{data.file_path}</span>
-              </p>
-            )}
           </section>
 
           <section className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">

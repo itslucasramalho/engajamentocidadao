@@ -36,16 +36,6 @@ async function extractTextFromStorage(
   const fileBuffer = Buffer.from(await data.arrayBuffer());
   const extension = extname(filePath).toLowerCase();
 
-  // if (extension === ".pdf") {
-  //   const parsed = await pdfParse(fileBuffer).catch(() => null);
-  //   if (!parsed?.text?.trim()) {
-  //     throw new Error(
-  //       "O PDF foi encontrado, mas não conseguimos extrair o texto. Envie uma versão pesquisável."
-  //     );
-  //   }
-  //   return parsed.text;
-  // }
-
   if (extension === ".html" || extension === ".htm") {
     const raw = fileBuffer.toString("utf-8");
     return raw.replace(/<[^>]+>/g, " ");

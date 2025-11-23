@@ -13,10 +13,10 @@ import {
 } from "@/lib/filters";
 
 const CATEGORY_OPTIONS = LAW_CATEGORY_OPTIONS.filter(
-  (option) => option.value !== "all",
+  (option) => option.value !== "all"
 );
 const STATUS_OPTIONS = LAW_STATUS_OPTIONS.filter(
-  (option) => option.value !== "all",
+  (option) => option.value !== "all"
 );
 
 export function AdminLawForm() {
@@ -86,10 +86,10 @@ export function AdminLawForm() {
         // Se falhar, o admin pode gerar manualmente pela tela de detalhes.
       }
 
-      router.push(`/laws/${data.id}`);
+      router.push(` /${data.id}`);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Erro ao criar projeto de lei",
+        err instanceof Error ? err.message : "Erro ao criar projeto de lei"
       );
     } finally {
       setIsSubmitting(false);
@@ -229,4 +229,3 @@ export function AdminLawForm() {
     </form>
   );
 }
-
