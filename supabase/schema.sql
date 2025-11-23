@@ -160,17 +160,98 @@ create policy "Admins and verified users manage laws"
   using (can_manage_laws())
   with check (can_manage_laws());
 
+-- Propositions -----------------------------------------------------------------
+create table if not exists public.propositions (
+  id uuid primary key default gen_random_uuid(),
+  camara_id integer not null unique,
+  type text not null check (type in ('PL','PEC','MP','PLP')),
+  sigla_tipo text not null,
+  number integer not null,
+  year integer not null,
+  title text not null,
+  ementa text,
+  ementa_detalhada text,
+  keywords text[],
+  presentation_date date not null,
+  status text not null,
+  status_situation text,
+  status_code integer,
+  status_date timestamptz,
+  origin text,
+  author text,
+  author_party text,
+  author_state text,
+  theme text,
+  source_url text,
+  full_text_url text,
+  tramitacao_url text,
+  house text not null default 'camara',
+  ai_summary text,
+  ai_summary_updated_at timestamptz,
+  fetched_range_start timestamptz,
+  fetched_range_end timestamptz,
+  fetched_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create index if not exists propositions_type_date_idx
+  on public.propositions (type, presentation_date desc);
+create index if not exists propositions_status_date_idx
+  on public.propositions (status, status_date desc);
+create index if not exists propositions_updated_idx
+  on public.propositions (updated_at desc);
+
+alter table public.propositions enable row level security;
+
+create policy "Anyone can read propositions"
+  on public.propositions
+  for select
+  to public
+  using (true);
+
+create policy "Admins and verified users manage propositions"
+  on public.propositions
+  for all
+  using (can_manage_laws())
+  with check (can_manage_laws());
+
 -- Comments --------------------------------------------------------------------
 create table if not exists public.comments (
   id uuid primary key default gen_random_uuid(),
-  law_id uuid not null references public.laws(id) on delete cascade,
+  law_id uuid references public.laws(id) on delete cascade,
+  proposition_id uuid references public.propositions(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
   content text not null,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default timezone('utc', now()),
+  constraint comments_target_not_null check (law_id is not null or proposition_id is not null)
 );
 
 create index if not exists comments_law_id_idx on public.comments (law_id);
 create index if not exists comments_user_id_idx on public.comments (user_id);
+
+alter table if exists public.comments
+  alter column law_id drop not null;
+
+alter table if exists public.comments
+  add column if not exists proposition_id uuid references public.propositions(id) on delete cascade;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'comments_target_not_null'
+  ) then
+    alter table public.comments
+      add constraint comments_target_not_null
+        check (law_id is not null or proposition_id is not null);
+  end if;
+end;
+$$;
+
+create index if not exists comments_proposition_id_idx
+  on public.comments (proposition_id);
 
 alter table public.comments enable row level security;
 
@@ -193,16 +274,41 @@ create policy "Users can delete own comments; admins delete all"
 -- Comment summaries -----------------------------------------------------------
 create table if not exists public.comment_summaries (
   id uuid primary key default gen_random_uuid(),
-  law_id uuid not null references public.laws(id) on delete cascade,
+  law_id uuid references public.laws(id) on delete cascade,
+  proposition_id uuid references public.propositions(id) on delete cascade,
   total_comments integer not null default 0,
   last_comment_id uuid references public.comments(id),
   summary_text text,
   sentiment jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default timezone('utc', now())
+  updated_at timestamptz not null default timezone('utc', now()),
+  constraint comment_summaries_target_not_null check (law_id is not null or proposition_id is not null)
 );
 
 create index if not exists comment_summaries_law_id_updated_idx
   on public.comment_summaries (law_id, updated_at desc);
+
+alter table if exists public.comment_summaries
+  alter column law_id drop not null;
+
+alter table if exists public.comment_summaries
+  add column if not exists proposition_id uuid references public.propositions(id) on delete cascade;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'comment_summaries_target_not_null'
+  ) then
+    alter table public.comment_summaries
+      add constraint comment_summaries_target_not_null
+        check (law_id is not null or proposition_id is not null);
+  end if;
+end;
+$$;
+
+create index if not exists comment_summaries_proposition_id_idx
+  on public.comment_summaries (proposition_id, updated_at desc);
 
 alter table public.comment_summaries enable row level security;
 
@@ -219,12 +325,61 @@ create policy "Summaries managed by admins or service role"
 
 -- Stances (poll) --------------------------------------------------------------
 create table if not exists public.stances (
-  law_id uuid not null references public.laws(id) on delete cascade,
+  id uuid primary key default gen_random_uuid(),
+  law_id uuid references public.laws(id) on delete cascade,
+  proposition_id uuid references public.propositions(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
   stance text not null check (stance in ('for','against','neutral')),
   created_at timestamptz not null default timezone('utc', now()),
-  primary key (law_id, user_id)
+  constraint stances_target_not_null check (law_id is not null or proposition_id is not null)
 );
+
+alter table if exists public.stances
+  add column if not exists id uuid default gen_random_uuid();
+
+alter table if exists public.stances
+  alter column id set not null;
+
+do $$
+begin
+  if exists (
+    select 1
+    from pg_constraint
+    where conname = 'stances_pkey'
+      and conrelid = 'public.stances'::regclass
+  ) then
+    alter table public.stances drop constraint stances_pkey;
+  end if;
+end;
+$$;
+
+alter table public.stances
+  add constraint stances_pkey primary key (id);
+
+alter table if exists public.stances
+  alter column law_id drop not null;
+
+alter table if exists public.stances
+  add column if not exists proposition_id uuid references public.propositions(id) on delete cascade;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'stances_target_not_null'
+  ) then
+    alter table public.stances
+      add constraint stances_target_not_null
+        check (law_id is not null or proposition_id is not null);
+  end if;
+end;
+$$;
+
+create unique index if not exists stances_law_user_unique
+  on public.stances (law_id, user_id) where law_id is not null;
+create unique index if not exists stances_proposition_user_unique
+  on public.stances (proposition_id, user_id) where proposition_id is not null;
 
 alter table public.stances enable row level security;
 
@@ -255,6 +410,7 @@ create table if not exists public.forum_topics (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   law_id uuid references public.laws(id) on delete set null,
+  proposition_id uuid references public.propositions(id) on delete set null,
   title text not null,
   content text not null,
   status text not null default 'open' check (status in ('open','locked','archived')),
@@ -265,6 +421,12 @@ create table if not exists public.forum_topics (
 
 create index if not exists forum_topics_user_id_idx on public.forum_topics (user_id);
 create index if not exists forum_topics_law_id_idx on public.forum_topics (law_id);
+
+alter table if exists public.forum_topics
+  add column if not exists proposition_id uuid references public.propositions(id) on delete set null;
+
+create index if not exists forum_topics_proposition_id_idx
+  on public.forum_topics (proposition_id);
 
 alter table public.forum_topics enable row level security;
 

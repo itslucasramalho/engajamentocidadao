@@ -6,14 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
-  DEFAULT_LAW_FILTERS,
-  LAW_CATEGORY_OPTIONS,
-  LAW_STATUS_OPTIONS,
-  STATE_FILTER_OPTIONS,
-  type LawFilters,
+  DEFAULT_PROPOSITION_FILTERS,
+  PROPOSITION_TYPE_OPTIONS,
+  type PropositionFilters,
 } from "@/lib/filters";
 type Props = {
-  initialFilters: LawFilters;
+  initialFilters: PropositionFilters;
 };
 
 export function LawFilters({ initialFilters }: Props) {
@@ -27,10 +25,10 @@ export function LawFilters({ initialFilters }: Props) {
   }, [initialFilters.search]);
 
   const updateParams = useCallback(
-    (next: Partial<LawFilters>) => {
+    (next: Partial<PropositionFilters>) => {
       const params = new URLSearchParams(searchParams.toString());
 
-      (Object.keys(next) as (keyof LawFilters)[]).forEach((key) => {
+      (Object.keys(next) as (keyof PropositionFilters)[]).forEach((key) => {
         const value = next[key];
 
         if (!value) {
@@ -54,18 +52,14 @@ export function LawFilters({ initialFilters }: Props) {
   };
 
   const handleReset = () => {
-    setSearchValue(DEFAULT_LAW_FILTERS.search);
-    updateParams(DEFAULT_LAW_FILTERS);
+    setSearchValue(DEFAULT_PROPOSITION_FILTERS.search);
+    updateParams(DEFAULT_PROPOSITION_FILTERS);
   };
-
-  const selectHandler =
-    (key: keyof LawFilters) => (event: React.ChangeEvent<HTMLSelectElement>) =>
-      updateParams({ [key]: event.target.value } as Partial<LawFilters>);
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-4 rounded-xl border bg-card p-4 shadow-sm md:grid-cols-2 lg:grid-cols-4"
+      className="grid gap-4 rounded-xl border bg-card p-4 shadow-sm md:grid-cols-2 lg:grid-cols-3"
     >
       <div className="space-y-2">
         <Label htmlFor="search">Buscar por título ou número</Label>
@@ -77,51 +71,25 @@ export function LawFilters({ initialFilters }: Props) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="state">Estado (UF)</Label>
+        <Label htmlFor="type">Tipo</Label>
         <select
-          id="state"
+          id="type"
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          onChange={selectHandler("state")}
-          value={initialFilters.state}
+          onChange={(event) =>
+            updateParams({
+              type: event.target.value,
+            } as Partial<PropositionFilters>)
+          }
+          value={initialFilters.type}
         >
-          {STATE_FILTER_OPTIONS.map((option) => (
+          {PROPOSITION_TYPE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="category">Categoria</Label>
-        <select
-          id="category"
-          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          onChange={selectHandler("category")}
-          value={initialFilters.category}
-        >
-          {LAW_CATEGORY_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="status">Status</Label>
-        <select
-          id="status"
-          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          onChange={selectHandler("status")}
-          value={initialFilters.status}
-        >
-          {LAW_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="md:col-span-2 lg:col-span-4">
+      <div className="md:col-span-2 lg:col-span-3">
         <div className="flex items-center gap-3">
           <Button type="submit">Aplicar filtros</Button>
           <Button type="button" variant="ghost" onClick={handleReset}>

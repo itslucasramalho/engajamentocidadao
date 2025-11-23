@@ -1,28 +1,15 @@
 import { LawCard, type LawCardData } from "@/components/law-card";
 import { LawFilters } from "@/components/law-filters";
 import {
-  parseLawFilters,
-  type LawFilters as LawFiltersType,
+  parsePropositionFilters,
+  type PropositionFilters,
 } from "@/lib/filters";
-import { createClient } from "@/lib/supabase/server";
+import { listRecentPropositions } from "@/lib/propositions";
 
 type PageProps = {
   searchParams?: Promise<
     Record<string, string | string[] | undefined> | undefined
   >;
-};
-
-type LawRow = {
-  id: string;
-  title: string;
-  number: string | null;
-  status: string;
-  state: string | null;
-  category: string | null;
-  ai_summary: string | null;
-  created_at: string;
-  comments: { count: number | null }[] | null;
-  stances: { count: number | null }[] | null;
 };
 
 const toURLSearchParams = (
@@ -45,67 +32,26 @@ const toURLSearchParams = (
 export default async function LawsPage({ searchParams }: PageProps) {
   const resolvedSearchParams = (await searchParams) ?? {};
 
-  const filters: LawFiltersType = parseLawFilters(
+  const filters: PropositionFilters = parsePropositionFilters(
     toURLSearchParams(resolvedSearchParams)
   );
 
-  const supabase = await createClient();
+  const { data, count } = await listRecentPropositions(filters);
 
-  const appliedFilters: LawFiltersType = filters;
-
-  let query = supabase
-    .from("laws")
-    .select(
-      `
-        id,
-        title,
-        number,
-        status, 
-        state,
-        category,
-        ai_summary,
-        created_at,
-        comments:comments(count),
-        stances:stances(count)
-      `,
-      { count: "exact" }
-    )
-    .order("created_at", { ascending: false });
-
-  if (appliedFilters.state !== "all") {
-    query = query.eq("state", appliedFilters.state);
-  }
-  if (appliedFilters.category !== "all") {
-    query = query.eq("category", appliedFilters.category);
-  }
-  if (appliedFilters.status !== "all") {
-    query = query.eq("status", appliedFilters.status);
-  }
-  if (appliedFilters.search) {
-    const likePattern = `%${appliedFilters.search.trim()}%`;
-    query = query.or(`title.ilike.${likePattern},number.ilike.${likePattern}`);
-  }
-
-  const { data, error, count } = await query;
-
-  if (error) {
-    console.error(error);
-    throw new Error("Não foi possível carregar os projetos de lei.");
-  }
-
-  const lawsData = (data ?? []) as LawRow[];
-
-  const laws: LawCardData[] = lawsData.map((law) => ({
+  const laws: LawCardData[] = data.map((law) => ({
     id: law.id,
     title: law.title,
-    number: law.number,
-    category: law.category,
+    type: law.type,
+    number: law.number ?? null,
+    year: law.year ?? null,
     status: law.status,
-    state: law.state,
-    summary: law.ai_summary,
+    status_situation: law.status_situation ?? null,
+    summary: law.ai_summary ?? null,
+    presentation_date: law.presentation_date,
+    author: law.author ?? null,
     commentsCount: law.comments?.[0]?.count ?? 0,
     stancesCount: law.stances?.[0]?.count ?? 0,
-    created_at: law.created_at,
+    state: null,
   }));
 
   return (
@@ -116,19 +62,19 @@ export default async function LawsPage({ searchParams }: PageProps) {
             Engajamento Cidadão
           </p>
           <h1 className="text-3xl font-bold tracking-tight">
-            Projetos de lei em destaque
+            Proposições da semana
           </h1>
         </div>
         <p className="text-base text-muted-foreground">
-          Acompanhe propostas legislativas, entenda seus impactos e compartilhe
-          sua opinião com outros cidadãos.
+          Atualizamos diariamente com os projetos apresentados na Câmara nos
+          últimos 7 dias. Participe deixando comentários e votando.
         </p>
         <p className="text-sm text-muted-foreground">
-          {count ?? 0} projeto(s) encontrado(s)
+          {count ?? 0} proposição(ões) encontrada(s)
         </p>
       </header>
 
-      <LawFilters initialFilters={appliedFilters} />
+      <LawFilters initialFilters={filters} />
 
       <section className="space-y-4">
         {laws.length === 0 ? (

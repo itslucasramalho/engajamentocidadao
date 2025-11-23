@@ -33,6 +33,7 @@ export function ForumTopicList({ topics }: ForumTopicListProps) {
         const createdAt = dateFormatter.format(new Date(topic.created_at));
         const authorName = topic.author?.display_name ?? "Cidadão";
         const isVerified = topic.author?.role === "verified";
+        const related = topic.proposition ?? topic.law ?? null;
         return (
           <article
             key={topic.id}
@@ -75,12 +76,13 @@ export function ForumTopicList({ topics }: ForumTopicListProps) {
               {topic.content}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-              {topic.law && (
+              {related && (
                 <Link
-                  href={`/${topic.law.id}`}
+                  href={`/${related.id}`}
                   className="inline-flex items-center gap-1 text-primary hover:underline"
                 >
-                  Relacionado à lei {topic.law.number ?? topic.law.title}
+                  Relacionado à proposição{" "}
+                  {related.number ?? related.title}
                 </Link>
               )}
               <div className="inline-flex items-center gap-1">

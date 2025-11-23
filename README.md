@@ -98,6 +98,37 @@ If you wish to just develop locally and not deploy to Vercel, [follow the steps 
 
 > Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
 
+## Câmara dos Deputados Sync Job
+
+This project mantém o catálogo atualizado baixando proposições diretamente da API pública da Câmara dos Deputados.
+
+- Endpoint: `POST /api/admin/sync-propositions`
+- Código: `app/api/admin/sync-propositions/route.ts`
+- Intervalo: busca diariamente as proposições dos últimos 30 dias (PL, PEC, MP e PLP), mantém apenas esse intervalo na tabela `propositions` e reaproveita o restante da plataforma (comentários, enquetes, etc.).
+
+### Como proteger e agendar
+
+1. Defina `CRON_SECRET` no ambiente (local e Vercel). Requisições ao endpoint devem enviar o header `x-cron-secret` com o mesmo valor.
+2. (Opcional) Defina `CAMARA_API_USER_AGENT` para personalizar o User-Agent enviado à API da Câmara.
+3. Configure um [Vercel Cron Job](https://vercel.com/docs/cron-jobs) diário às 00:00 UTC chamando:
+
+   ```
+   POST https://<seu-domínio>/api/admin/sync-propositions
+   Header: x-cron-secret=<CRON_SECRET>
+   ```
+
+4. Para executar manualmente em desenvolvimento, rode:
+
+   ```bash
+   curl -X POST http://localhost:3000/api/admin/sync-propositions -H "x-cron-secret:$CRON_SECRET"
+   ```
+
+## Resumos automáticos com IA
+
+- Sempre que uma proposição é aberta, o frontend chama `POST /api/propositions/[id]/ensure-summary` enviando `{ "id": "<propositionId>" }` no corpo. Se não houver resumo salvo, o endpoint gera o texto via OpenAI, salva em `propositions.ai_summary` e devolve o resultado em tempo real.
+- O mesmo recurso evita chamadas concorrentes para a mesma proposição e garante que usuários futuros reaproveitem o resumo gerado anteriormente, dispensando qualquer cron job específico para IA.
+- Admins continuam podendo forçar uma atualização manual via `POST /api/ai/summarize-law` (com autenticação) quando quiserem revisar o conteúdo.
+
 ## Feedback and issues
 
 Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).

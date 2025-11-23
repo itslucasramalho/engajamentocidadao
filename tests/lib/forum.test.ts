@@ -77,6 +77,16 @@ describe("forum data helpers", () => {
               status: "discussion",
             },
           ],
+          propositions: [
+            {
+              id: "prop-1",
+              title: "PL 123/2024",
+              number: 123,
+              status: "Aguardando parecer",
+              type: "PL",
+              year: 2024,
+            },
+          ],
           forum_comments: [{ count: 3 }],
         },
       ],
@@ -91,13 +101,13 @@ describe("forum data helpers", () => {
 
     const response = await listForumTopics(supabase as any, {
       search: "mobilidade",
-      lawId: "law-1",
+      propositionId: "prop-1",
       page: 2,
     });
 
     expect(supabase.from).toHaveBeenCalledWith("forum_topics");
     expect(builder.range).toHaveBeenCalledWith(10, 19);
-    expect(builder.eq).toHaveBeenCalledWith("law_id", "law-1");
+    expect(builder.eq).toHaveBeenCalledWith("proposition_id", "prop-1");
     expect(builder.or).toHaveBeenCalledWith(
       "title.ilike.%mobilidade%,content.ilike.%mobilidade%"
     );
@@ -108,6 +118,7 @@ describe("forum data helpers", () => {
           ...result.data[0],
           author: result.data[0].profiles[0],
           law: result.data[0].laws[0],
+          proposition: result.data[0].propositions[0],
           commentsCount: 3,
         },
       ],
@@ -131,6 +142,14 @@ describe("forum data helpers", () => {
       user_id: "user-9",
       profiles: { id: "user-9", display_name: "Bruno", role: "verified" },
       laws: { id: "law-9", title: "PL Saúde", number: null, status: "open" },
+      propositions: {
+        id: "prop-9",
+        title: "PEC Saúde",
+        number: 12,
+        status: "Aguardando",
+        type: "PEC",
+        year: 2024,
+      },
       forum_comments: [{ count: 0 }],
     };
     const builder = createBuilder({ data, error: null });
@@ -144,6 +163,7 @@ describe("forum data helpers", () => {
     expect(builder.eq).toHaveBeenCalledWith("id", "topic-9");
     expect(topic.author).toEqual(data.profiles);
     expect(topic.law).toEqual(data.laws);
+    expect(topic.proposition).toEqual(data.propositions);
     expect(topic.commentsCount).toBe(0);
   });
 
@@ -199,6 +219,7 @@ describe("forum data helpers", () => {
       content: "Descrição",
       user_id: "user-1",
       law_id: null,
+      proposition_id: null,
     });
     expect(created).toEqual({ id: "topic-123" });
   });

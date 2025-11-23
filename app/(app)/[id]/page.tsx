@@ -8,7 +8,7 @@ import { CommentForm } from "@/components/comment-form";
 import { CommentList, type CommentItem } from "@/components/comment-list";
 import { CommentSummaryCard } from "@/components/comment-summary-card";
 import { StancePoll } from "@/components/stance-poll";
-import { getCategoryLabel, getStateLabel, getStatusLabel } from "@/lib/filters";
+import { getPropositionById } from "@/lib/propositions";
 import { isAdminRole, type UserRole } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,21 +21,7 @@ type LawDetailPageProps = {
   >;
 };
 
-type LawDetail = {
-  id: string;
-  title: string;
-  number: string | null;
-  status: string;
-  state: string | null;
-  category: string | null;
-  origin: string | null;
-  content_text: string | null;
-  source_url: string | null;
-  file_path: string | null;
-  ai_summary: string | null;
-  ai_summary_updated_at: string | null;
-  created_at: string;
-};
+type PropositionDetail = Awaited<ReturnType<typeof getPropositionById>>;
 
 // type CommentRow = {
 //   id: string;
@@ -81,33 +67,16 @@ export default async function LawDetailPage({
   params,
   searchParams,
 }: LawDetailPageProps) {
-  const supabase = await createClient();
+  const propositionId = (await params).id;
+  const proposition: PropositionDetail | null = await getPropositionById(
+    propositionId
+  ).catch(() => null);
 
-  const { data, error } = await supabase
-    .from("laws")
-    .select(
-      `
-        id,
-        title,
-        number,
-        status,
-        state,
-        category,
-        origin,
-        content_text,
-        source_url,
-        file_path,
-        ai_summary,
-        ai_summary_updated_at,
-        created_at
-      `
-    )
-    .eq("id", (await params).id)
-    .single<LawDetail>();
-
-  if (error || !data) {
+  if (!proposition) {
     notFound();
   }
+
+  const supabase = await createClient();
 
   const {
     data: { user },
@@ -150,7 +119,7 @@ export default async function LawDetailPage({
       `,
       { count: "exact" }
     )
-    .eq("law_id", data.id)
+    .eq("proposition_id", proposition.id)
     .order("created_at", { ascending: false })
     .range(rangeStart, rangeEnd);
 
@@ -161,7 +130,7 @@ export default async function LawDetailPage({
   const { data: commentSummary } = await supabase
     .from("comment_summaries")
     .select("summary_text, updated_at, total_comments, sentiment")
-    .eq("law_id", data.id)
+    .eq("proposition_id", proposition.id)
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle<CommentSummaryRow>();
@@ -169,7 +138,7 @@ export default async function LawDetailPage({
   const { data: stanceRows } = await supabase
     .from("stances")
     .select("user_id, stance")
-    .eq("law_id", data.id);
+    .eq("proposition_id", proposition.id);
 
   const stanceCounts = stanceRows?.reduce(
     (acc, row: StanceRow) => {
@@ -216,23 +185,35 @@ export default async function LawDetailPage({
       params.set("commentsPage", page.toString());
     }
     const query = params.toString();
-    return query ? `/${data.id}?${query}` : `/${data.id}`;
+    return query ? `/${proposition.id}?${query}` : `/${proposition.id}`;
   };
 
   const metadata = [
-    { label: "Status", value: getStatusLabel(data.status) ?? data.status },
     {
-      label: "Categoria",
-      value: data.category ? getCategoryLabel(data.category) : "Não definida",
+      label: "Tipo",
+      value: `${proposition.type} ${proposition.number ?? ""}/${
+        proposition.year ?? ""
+      }`.trim(),
+    },
+    { label: "Status", value: proposition.status },
+    {
+      label: "Situação",
+      value: proposition.status_situation ?? "Em tramitação",
     },
     {
-      label: "Abrangência",
-      value: data.state ? getStateLabel(data.state) : "Nacional",
+      label: "Apresentado em",
+      value: new Date(
+        `${proposition.presentation_date}T00:00:00Z`
+      ).toLocaleDateString("pt-BR"),
     },
-    { label: "Origem", value: data.origin ?? "Não informada" },
+    { label: "Autor(a)", value: proposition.author ?? "Não informado" },
     {
-      label: "Publicado em",
-      value: new Date(data.created_at).toLocaleDateString("pt-BR"),
+      label: "Tema",
+      value: proposition.theme ?? "Não informado",
+    },
+    {
+      label: "Origem",
+      value: proposition.origin ?? "Câmara dos Deputados",
     },
   ];
 
@@ -248,27 +229,25 @@ export default async function LawDetailPage({
 
       <section className="space-y-4 rounded-xl border bg-card p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Badge variant="secondary">{getStatusLabel(data.status)}</Badge>
-          {data.category && (
-            <Badge variant="outline">
-              {getCategoryLabel(data.category) ?? data.category}
-            </Badge>
+          <Badge variant="secondary">{proposition.status}</Badge>
+          {proposition.type && (
+            <Badge variant="outline">{proposition.type}</Badge>
           )}
-          {data.number && (
+          {proposition.number && (
             <span className="text-muted-foreground">
-              Projeto nº {data.number}
+              Nº {proposition.number}/{proposition.year}
             </span>
           )}
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            {data.title}
+            {proposition.title}
           </h1>
-          {data.origin && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Proposto por {data.origin}
-            </p>
-          )}
+          <p className="mt-1 text-sm text-muted-foreground">
+            {proposition.author
+              ? `Autor(a): ${proposition.author}`
+              : "Autor não informado"}
+          </p>
         </div>
         <dl className="grid gap-4 text-sm text-muted-foreground md:grid-cols-2 lg:grid-cols-3">
           {metadata.map((item) => (
@@ -283,9 +262,9 @@ export default async function LawDetailPage({
       <div className="grid gap-6 lg:grid-cols-[2fr,1fr]">
         <div className="space-y-6">
           <LawSummary
-            lawId={data.id}
-            summary={data.ai_summary}
-            updatedAt={data.ai_summary_updated_at}
+            propositionId={proposition.id}
+            summary={proposition.ai_summary}
+            updatedAt={proposition.ai_summary_updated_at}
             isAdmin={isAdmin}
           />
 
@@ -293,37 +272,25 @@ export default async function LawDetailPage({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">
-                  Texto do projeto
+                  Documento oficial
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Versão resumida do documento original.
+                  Clique para abrir a fonte oficial da proposição.
                 </p>
               </div>
-              {data.source_url && (
+              {proposition.source_url && (
                 <Button asChild variant="outline" size="sm" className="gap-2">
-                  <a href={data.source_url} target="_blank" rel="noreferrer">
+                  <a
+                    href={proposition.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <Download className="h-4 w-4" />
                     Fonte oficial
                   </a>
                 </Button>
               )}
             </div>
-            {data.content_text ? (
-              <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                {data.content_text}
-              </p>
-            ) : (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Ainda não há uma transcrição disponível para este projeto. Faça
-                o download do arquivo ou aguarde o processamento.
-              </p>
-            )}
-            {data.file_path && (
-              <p className="mt-4 text-xs text-muted-foreground">
-                Arquivo salvo em:{" "}
-                <span className="font-mono">{data.file_path}</span>
-              </p>
-            )}
           </section>
 
           <section className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
@@ -337,12 +304,12 @@ export default async function LawDetailPage({
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link href={`/forum?lawId=${data.id}`}>
+                <Link href={`/forum?propositionId=${proposition.id}`}>
                   Ver tópicos no fórum
                 </Link>
               </Button>
             </div>
-            <CommentForm lawId={data.id} />
+            <CommentForm propositionId={proposition.id} />
             <CommentList comments={comments} currentUserId={user?.id} />
             {totalPages > 1 && (
               <div className="flex items-center justify-between text-sm">
@@ -376,13 +343,13 @@ export default async function LawDetailPage({
 
         <aside className="space-y-4">
           <StancePoll
-            lawId={data.id}
+            propositionId={proposition.id}
             userId={user?.id}
             currentStance={currentUserStance}
             counts={stanceCounts}
           />
           <CommentSummaryCard
-            lawId={data.id}
+            propositionId={proposition.id}
             summary={commentSummary ?? null}
             totalComments={totalComments}
             isAdmin={isAdmin}

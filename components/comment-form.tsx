@@ -6,10 +6,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 
 type CommentFormProps = {
-  lawId: string;
+  propositionId: string;
 };
 
-export function CommentForm({ lawId }: CommentFormProps) {
+export function CommentForm({ propositionId }: CommentFormProps) {
   const router = useRouter();
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,14 +21,14 @@ export function CommentForm({ lawId }: CommentFormProps) {
     const { count } = await client
       .from("comments")
       .select("*", { count: "exact", head: true })
-      .eq("law_id", lawId);
+      .eq("proposition_id", propositionId);
 
     if (count && count > 0 && count % 10 === 0) {
       try {
         await fetch("/api/ai/summarize-comments", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lawId }),
+          body: JSON.stringify({ propositionId }),
         });
       } catch {
         // Ignora erros silenciosamente; o resumo pode ser gerado manualmente.
@@ -55,7 +55,7 @@ export function CommentForm({ lawId }: CommentFormProps) {
     const userId = user?.id ?? null;
 
     const { error } = await supabase.from("comments").insert({
-      law_id: lawId,
+      proposition_id: propositionId,
       user_id: userId,
       content: trimmed,
     });

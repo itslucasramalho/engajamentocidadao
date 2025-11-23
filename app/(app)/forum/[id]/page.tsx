@@ -63,13 +63,17 @@ export default async function ForumTopicPage({ params }: PageProps) {
               {topic.status}
             </span>
           )}
-          {topic.law && (
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/${topic.law.id}`}>
-                Ver lei relacionada ({topic.law.number ?? topic.law.title})
-              </Link>
-            </Button>
-          )}
+          {(() => {
+            const related = topic.proposition ?? topic.law;
+            if (!related) return null;
+            return (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/${related.id}`}>
+                  Ver proposição relacionada ({related.number ?? related.title})
+                </Link>
+              </Button>
+            );
+          })()}
         </div>
       </header>
 

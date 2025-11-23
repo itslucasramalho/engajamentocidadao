@@ -32,19 +32,19 @@ export default async function AdminNewLawPage() {
             Administração
           </p>
           <h1 className="text-3xl font-bold tracking-tight">
-            Cadastrar novo projeto
+            Monitorar proposições da Câmara
           </h1>
           <p className="text-sm text-muted-foreground">
-            Preencha os dados principais e envie o arquivo oficial para gerar os
-            resumos com IA.
+            Esta visão mostra o que foi importado automaticamente. Ajuste os
+            filtros para investigar e, se necessário, force uma nova
+            sincronização.
           </p>
         </div>
-        <Link href="/laws" className="text-sm text-primary hover:underline">
-          &larr; Voltar para lista
+        <Link href="/" className="text-sm text-primary hover:underline">
+          &larr; Voltar para o app
         </Link>
       </div>
       <AdminLawForm />
     </div>
   );
 }
-
