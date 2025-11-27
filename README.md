@@ -14,15 +14,9 @@ Plataforma aberta para acompanhar projetos de lei, gerar resumos com IA e estimu
 </p>
 <br/>
 
-## Lista de membros:
-
-- Bruno Formiga
-- Lucas Ramalho
-- Yan Feitosa
-
 ## Sobre o projeto
 
-O Engajamento Cidadão nasceu em um hackathon com o objetivo de facilitar o monitoramento de proposições legislativas federais e criar um espaço simples para que cidadãs e cidadãos conversem sobre cada texto. A aplicação puxa os dados oficiais da Câmara dos Deputados, aplica resumos automáticos com IA diretamente no frontend e oferece ferramentas de engajamento (comentários, enquetes e rankings) para entender o sentimento da comunidade em tempo real.
+O Engajamento Cidadão nasceu com o objetivo de facilitar o monitoramento de proposições legislativas federais e criar um espaço simples para que cidadãs e cidadãos conversem sobre cada texto. A aplicação puxa os dados oficiais da Câmara dos Deputados, aplica resumos automáticos com IA diretamente no frontend e oferece ferramentas de engajamento (comentários, enquetes e rankings) para entender o sentimento da comunidade em tempo real.
 
 ## Descrição
 
